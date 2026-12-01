@@ -1,0 +1,39 @@
+{
+  "" : {
+    "diagnostics" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/AppCore-primary.dia",
+    "emit-module-dependencies" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/AppCore-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/AppCore-primary-emit-module.dia",
+    "pch" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/AppCore-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/AppCore-primary.swiftdeps"
+  },
+  "/Users/james/Documents/Code/Trustonic/AppCore/Sources/AppCore/Models/Config.swift" : {
+    "const-values" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/Config.swiftconstvalues",
+    "dependencies" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/Config.d",
+    "diagnostics" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/Config.dia",
+    "index-unit-output-path" : "/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/Config.o",
+    "llvm-bc" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/Config.bc",
+    "object" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/Config.o",
+    "swift-dependencies" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/Config.swiftdeps",
+    "swiftmodule" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/Config~partial.swiftmodule"
+  },
+  "/Users/james/Documents/Code/Trustonic/AppCore/Sources/AppCore/Network/MockConfig.swift" : {
+    "const-values" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockConfig.swiftconstvalues",
+    "dependencies" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockConfig.d",
+    "diagnostics" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockConfig.dia",
+    "index-unit-output-path" : "/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockConfig.o",
+    "llvm-bc" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockConfig.bc",
+    "object" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockConfig.o",
+    "swift-dependencies" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockConfig.swiftdeps",
+    "swiftmodule" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockConfig~partial.swiftmodule"
+  },
+  "/Users/james/Documents/Code/Trustonic/AppCore/Sources/AppCore/Network/MockURLProtocol.swift" : {
+    "const-values" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockURLProtocol.swiftconstvalues",
+    "dependencies" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockURLProtocol.d",
+    "diagnostics" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockURLProtocol.dia",
+    "index-unit-output-path" : "/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockURLProtocol.o",
+    "llvm-bc" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockURLProtocol.bc",
+    "object" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockURLProtocol.o",
+    "swift-dependencies" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockURLProtocol.swiftdeps",
+    "swiftmodule" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCore-t.build/Objects-normal/arm64/MockURLProtocol~partial.swiftmodule"
+  }
+}

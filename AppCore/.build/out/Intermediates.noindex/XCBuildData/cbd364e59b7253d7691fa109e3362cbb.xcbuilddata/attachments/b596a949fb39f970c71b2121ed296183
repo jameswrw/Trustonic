@@ -1,0 +1,4 @@
+module AppCore {
+header "AppCore-Swift.h"
+export *
+}

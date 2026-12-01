@@ -1,0 +1,29 @@
+{
+  "" : {
+    "diagnostics" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/AppCoreTests-primary.dia",
+    "emit-module-dependencies" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/AppCoreTests-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/AppCoreTests-primary-emit-module.dia",
+    "pch" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/AppCoreTests-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/AppCoreTests-primary.swiftdeps"
+  },
+  "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/DerivedSources/test_entry_point.swift" : {
+    "const-values" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/test_entry_point.swiftconstvalues",
+    "dependencies" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/test_entry_point.d",
+    "diagnostics" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/test_entry_point.dia",
+    "index-unit-output-path" : "/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/test_entry_point.o",
+    "llvm-bc" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/test_entry_point.bc",
+    "object" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/test_entry_point.o",
+    "swift-dependencies" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/test_entry_point.swiftdeps",
+    "swiftmodule" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/test_entry_point~partial.swiftmodule"
+  },
+  "/Users/james/Documents/Code/Trustonic/AppCore/Tests/JSONValidationTests.swift" : {
+    "const-values" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/JSONValidationTests.swiftconstvalues",
+    "dependencies" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/JSONValidationTests.d",
+    "diagnostics" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/JSONValidationTests.dia",
+    "index-unit-output-path" : "/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/JSONValidationTests.o",
+    "llvm-bc" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/JSONValidationTests.bc",
+    "object" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/JSONValidationTests.o",
+    "swift-dependencies" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/JSONValidationTests.swiftdeps",
+    "swiftmodule" : "/Users/james/Documents/Code/Trustonic/AppCore/.build/out/Intermediates.noindex/AppCore.build/Debug/AppCoreTests-p.build/Objects-normal/arm64/JSONValidationTests~partial.swiftmodule"
+  }
+}

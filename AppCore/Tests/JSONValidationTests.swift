@@ -1,0 +1,83 @@
+//
+//  JSONValidationTests.swift
+//  AppCore
+//
+//  Created by James Weatherley on 01/12/2026.
+//
+
+import Foundation
+import Testing
+@testable import AppCore
+
+struct JSONValidationTests {
+    
+    let testHelpers = TestHelpers()
+    
+    @Test func `validate json config success`() async throws {
+        
+        let session = testHelpers.session()
+        defer { session.invalidateAndCancel() }
+
+        let url = try #require(URL(string: "https://example.com/config"))
+        let (data, response) = try await session.data(from: url)
+        let httpResponse = try #require(response as? HTTPURLResponse)
+        #expect(httpResponse.statusCode == 200)
+        
+        let config = try JSONDecoder().decode(Config.self, from: data)
+        #expect(config.validate())
+        #expect(config.version == 7)
+    }
+    
+    @Test func `validate json invalid url scheme`() async throws {
+        let session = testHelpers.session()
+        defer { session.invalidateAndCancel() }
+
+        let url = try #require(URL(string: "http://example.com/config"))
+        await #expect {
+            try await session.data(from: url)
+        } throws: { error in
+            (error as? URLError)?.code == .unsupportedURL
+        }
+    }
+    
+    @Test func `validate json config missing language`() async throws {
+        let session = testHelpers.session(testFlag: .missingLanguage)
+        defer { session.invalidateAndCancel() }
+
+        let url = try #require(URL(string: "https://example.com/config"))
+        let (data, response) = try await session.data(from: url)
+        let httpResponse = try #require(response as? HTTPURLResponse)
+        #expect(httpResponse.statusCode == 200)
+        
+        let config = try JSONDecoder().decode(Config.self, from: data)
+        #expect(!config.validate())
+    }
+    
+    @Test func `validate json config invalid json`() async throws {
+        let session = testHelpers.session(testFlag: .invalidJSON)
+        defer { session.invalidateAndCancel() }
+
+        let url = try #require(URL(string: "https://example.com/config"))
+        let (data, response) = try await session.data(from: url)
+        let httpResponse = try #require(response as? HTTPURLResponse)
+        #expect(httpResponse.statusCode == 200)
+        
+        #expect(data == Data(MockConfig.invalidJSON.rawValue.utf8))
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(Config.self, from: data)
+        }
+    }
+    
+    @Test func `validate json config invalid app store id`() async throws {
+        let session = testHelpers.session(testFlag: .invalidAppStoreId)
+        defer { session.invalidateAndCancel() }
+
+        let url = try #require(URL(string: "https://example.com/config"))
+        let (data, response) = try await session.data(from: url)
+        let httpResponse = try #require(response as? HTTPURLResponse)
+        #expect(httpResponse.statusCode == 200)
+        
+        let config = try JSONDecoder().decode(Config.self, from: data)
+        #expect(!config.validate())
+    }
+}
