@@ -36,4 +36,10 @@ struct ConfigManager {
             UserDefaults.standard.set(data, forKey: storedConfigKey)
         }
     }
+    
+    func appliedVersion() -> Int? {
+        let storedConfig = UserDefaults.standard.data(forKey: storedConfigKey)
+            .flatMap { try? JSONDecoder().decode(Config.self, from: $0) }
+        return storedConfig?.version
+    }
 }
