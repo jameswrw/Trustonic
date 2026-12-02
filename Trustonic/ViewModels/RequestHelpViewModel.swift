@@ -6,10 +6,12 @@
 //
 
 import Observation
+import AppCore
 
 @Observable
 class RequestHelpViewModel {
     var demoConfig: DemoConfig
+    var config: Config?
     
     init(demoConfig: DemoConfig) {
         self.demoConfig = demoConfig

@@ -6,13 +6,24 @@
 //
 
 import Observation
+import Foundation
+import AppCore
 
 @Observable
 class DemoViewModel {
     
+    var demoConfig: DemoConfig = .partnerApp
+    let configManager = ConfigManager()
+    
     var appliedVersion: Int? {
-        ConfigManager().appliedVersion()
+        configManager.appliedVersion()
     }
     
-    var demoConfig: DemoConfig = .partnerApp
+    func updateConfig(with debugOptions: DebugOptions) async {
+        await configManager.updateConfig(toVersion: debugOptions.configVersion)
+    }
+    
+    func download(config: DemoConfig) async -> Config? {
+        await configManager.download(config: config)
+    }
 }

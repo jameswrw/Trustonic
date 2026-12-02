@@ -9,7 +9,7 @@ import SwiftUI
 
 struct DebugMenu: View {
     
-    @State var viewModel: DebugMenuViewModel
+    @Binding var viewModel: DebugOptions
     
     var body: some View {
         VStack(alignment: .leading) {
@@ -18,7 +18,10 @@ struct DebugMenu: View {
                     .font(.title2.bold())
                 Spacer()
             }
-            RadioButtonView(options: DebugOption.allCases, selection: $viewModel.debugOption) { config in
+            .padding(.bottom, 24)
+            
+            Text("Pull to update config type")
+            RadioButtonView(options: ConfigOption.allCases, selection: $viewModel.configOption) { config in
                 Text(config.rawValue)
             }
             .padding(.bottom, 24)
@@ -41,5 +44,6 @@ struct DebugMenu: View {
 }
 
 #Preview {
-    DebugMenu(viewModel: DebugMenuViewModel(debugOption: .valid))
+    @Previewable @State var viewModel = DebugOptions(debugOption: .valid)
+    DebugMenu(viewModel: $viewModel)
 }

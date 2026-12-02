@@ -6,13 +6,17 @@
 //
 import Foundation
 
-enum TestFlag: String {
-    case none
+public enum TestFlag: String {
+    case partnerApp
+    case helpPage
+    case callSupport
+    case noAction
+    case featureOff
+    case invalidJSON
+    case missingTranslation
+    case invalidAppStoreId
     case returnBadRequest
     case returnServiceUnavailable
-    case missingLanguage
-    case invalidJSON
-    case invalidAppStoreId
 }
 
 struct HTTPErrorResponse: Codable {
@@ -79,19 +83,27 @@ public final class MockURLProtocol: URLProtocol, @unchecked Sendable {
             let version = versionOverride(request: request) ?? defaultVersion
             
             switch testFlag {
-            case .none:
+            case .partnerApp:
                 let config = MockConfig.validConfig(version: version)
                 return try jsonResponse(url: url, statusCode: 200, body: config)
             case .returnBadRequest:
                 return try jsonResponse(url: url, statusCode: 400, body: ["error": "Bad request"])
             case .returnServiceUnavailable:
                 return try jsonResponse(url: url, statusCode: 503, body: ["error": "Service unavailable"])
-            case .missingLanguage:
+            case .missingTranslation:
                 return try jsonResponse(url: url, statusCode: 200, body: MockConfig.missingLanguage.rawValue)
             case .invalidJSON:
                 return try jsonResponse(url: url, statusCode: 200, body: MockConfig.invalidJSON.rawValue)
             case .invalidAppStoreId:
                 return try jsonResponse(url: url, statusCode: 200, body: MockConfig.invalidAppStoreId.rawValue)
+            case .helpPage:
+                return try jsonResponse(url: url, statusCode: 200, body: MockConfig.invalidAppStoreId.rawValue)
+            case .callSupport:
+                return try jsonResponse(url: url, statusCode: 200, body: MockConfig.onlySupportPhone.rawValue)
+            case .noAction:
+                return try jsonResponse(url: url, statusCode: 200, body: MockConfig.noAction.rawValue)
+            case .featureOff:
+                return try jsonResponse(url: url, statusCode: 200, body: MockConfig.featureOff.rawValue)
             }
         default:
             return try jsonResponse(url: url, statusCode: 404, body: ["error": "Not found"])
@@ -116,16 +128,16 @@ public final class MockURLProtocol: URLProtocol, @unchecked Sendable {
     
     private func testFlag(request: URLRequest) -> TestFlag {
         var testFlag:TestFlag? = nil
-        let flag = request.value(forHTTPHeaderField: "TestFlag")
+        let flag = request.value(forHTTPHeaderField: APIClient.Headers.testFlag.rawValue)
         if let flag {
             testFlag = TestFlag(rawValue: flag)
         }
-        return testFlag ?? .none
+        return testFlag ?? .partnerApp
     }
     
     private func versionOverride(request: URLRequest) -> Int? {
         var override: Int? = nil
-        let version = request.value(forHTTPHeaderField: "OverrideVersion")
+        let version = request.value(forHTTPHeaderField: APIClient.Headers.version.rawValue)
         if let version {
             override = Int(version)
         }

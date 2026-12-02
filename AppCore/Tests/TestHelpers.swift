@@ -13,8 +13,8 @@ struct TestHelpers {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [MockURLProtocol.self]
         configuration.httpAdditionalHeaders = [
-            "TestFlag": testFlag.rawValue,
-            "OverrideVersion": String(defaultVersion)
+            TrustonicAPI.Headers.testFlag.rawValue: testFlag.rawValue,
+            TrustonicAPI.Headers.version.rawValue: String(defaultVersion)
         ]
         return URLSession(configuration: configuration)
     }

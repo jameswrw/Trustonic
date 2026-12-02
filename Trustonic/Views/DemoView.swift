@@ -4,6 +4,7 @@ import Playgrounds
 struct DemoView: View {
     @State private var showingDebugMenu = false
     @State private var viewModel = DemoViewModel()
+    @State var debugOptions = DebugOptions()
     
     var body: some View {
         NavigationStack {
@@ -77,8 +78,11 @@ struct DemoView: View {
                 .padding(24)
                 .frame(maxWidth: 500, alignment: .leading)
             }
+            .refreshable {
+                await viewModel.updateConfig(with: debugOptions)
+            }
             .navigationDestination(isPresented: $showingDebugMenu) {
-                DebugMenu(viewModel: DebugMenuViewModel())
+                DebugMenu(viewModel: $debugOptions)
             }
         }
     }
