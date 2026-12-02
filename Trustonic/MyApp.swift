@@ -8,7 +8,9 @@ import AppCore
         }
     }
     
+    let configManager = ConfigManager()
     init() {
         URLProtocol.registerClass(MockURLProtocol.self)
+        configManager.storeShippedConfig()
     }
 }

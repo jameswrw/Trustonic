@@ -5,8 +5,15 @@
 //  Created by James Weatherley on 01/12/2026.
 //
 
-enum MockConfig: String {
-    case  configTemplate =
+import Foundation
+
+public enum MockConfig: String {
+    
+    enum MockConfigError: Error {
+        case invalidJSON
+    }
+    
+    case configTemplate =
 """
 {
    "version":<VERSION>,
@@ -145,4 +152,11 @@ enum MockConfig: String {
 """
     
     case invalidJSON = "Toto, I've a feeling we're not in Kansas anymore."
+    
+    /// Returns a valid configuration JSON string with the specified version.
+    public static func validConfig(version: Int) -> String {
+        var json = Self.configTemplate.rawValue
+        json = json.replacingOccurrences(of: "<VERSION>", with: String(version))
+        return json
+    }
 }

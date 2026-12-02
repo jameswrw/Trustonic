@@ -11,42 +11,42 @@ enum Languages: String {
     case en, es
 }
 
-struct ConfigApp: Codable {
-    let bundleId: String
-    let appStoreId: String
-    let urlScheme: String
-    let isHelpApp: Bool
+public struct ConfigApp: Codable {
+    public let bundleId: String
+    public let appStoreId: String
+    public let urlScheme: String
+    public let isHelpApp: Bool
 }
 
-struct ConfigLanguages: Codable {
-    let en: ConfigStrings?
-    let es: ConfigStrings?
+public struct ConfigLanguages: Codable {
+    public let en: ConfigStrings?
+    public let es: ConfigStrings?
 }
 
-struct ConfigStrings: Codable {
-    let title: String
-    let message: String
-    let openApp: String
-    let callSupport: String
-    let installTitle: String
-    let installMessage: String
-    let installButton: String?
-    let unavailableTitle: String
-    let unavailableMessage: String
+public struct ConfigStrings: Codable {
+    public let title: String
+    public let message: String
+    public let openApp: String
+    public let callSupport: String
+    public let installTitle: String
+    public let installMessage: String
+    public let installButton: String?
+    public let unavailableTitle: String
+    public let unavailableMessage: String
 }
 
-struct ConfigFeatures: Codable {
-    let requestHelp: Bool
+public struct ConfigFeatures: Codable {
+    public let requestHelp: Bool
 }
 
-struct Config: Codable {
-    let version: Int
-    let defaultLanguage: String
-    let helpUrl: URL
-    let supportPhone: String
-    let apps: [ConfigApp]
-    let strings: ConfigLanguages
-    let features: ConfigFeatures
+public struct Config: Codable {
+    public let version: Int
+    public let defaultLanguage: String
+    public let helpUrl: URL
+    public let supportPhone: String
+    public let apps: [ConfigApp]
+    public let strings: ConfigLanguages
+    public let features: ConfigFeatures
     
     func validate() -> Bool {
         var valid = validateAppStoreIds()

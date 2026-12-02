@@ -80,10 +80,7 @@ public final class MockURLProtocol: URLProtocol, @unchecked Sendable {
             
             switch testFlag {
             case .none:
-                let config = MockConfig.configTemplate.rawValue.replacingOccurrences(
-                    of: "<VERSION>",
-                    with: String(version)
-                )
+                let config = MockConfig.validConfig(version: version)
                 return try jsonResponse(url: url, statusCode: 200, body: config)
             case .returnBadRequest:
                 return try jsonResponse(url: url, statusCode: 400, body: ["error": "Bad request"])
