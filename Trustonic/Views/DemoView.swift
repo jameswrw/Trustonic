@@ -38,8 +38,10 @@ struct DemoView: View {
                         .foregroundStyle(.secondary)
                         .padding(.bottom, 12)
                     
-                    RadioButtonView(viewModel: $viewModel)
-                        .padding(.bottom, 20)
+                    RadioButtonView(options: DemoConfig.allCases, selection: $viewModel.demoConfig) { config in
+                        Text(config.rawValue)
+                    }
+                    .padding(.bottom, 20)
                     
                     Divider()
                         .padding(.bottom, 14)

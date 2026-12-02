@@ -7,40 +7,43 @@
 
 import SwiftUI
 
-struct RadioButtonView: View {
-    
-    @Binding var viewModel: DemoViewModel
-    
+struct RadioButtonView<Option: Identifiable & Equatable, Label: View>: View {
+    let options: [Option]
+    @Binding var selection: Option
+    @ViewBuilder let label: (Option) -> Label
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            ForEach(DemoConfig.allCases) { config in
+            ForEach(options) { option in
                 Button {
-                    viewModel.demoConfig = config
+                    selection = option
                 } label: {
                     HStack(spacing: 12) {
                         Circle()
-                            .fill(viewModel.demoConfig == config ? .blue : .clear)
+                            .fill(selection == option ? .blue : .clear)
                             .overlay(
                                 Circle().stroke(
-                                    viewModel.demoConfig == config ? .blue : Color.gray.opacity(0.4),
+                                    selection == option ? .blue : Color.gray.opacity(0.4),
                                     lineWidth: 2
                                 )
                             )
                             .frame(width: 20, height: 20)
-                        Text(config.rawValue)
+                        label(option)
                             .foregroundStyle(.primary)
                         Spacer(minLength: 0)
                     }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityAddTraits(viewModel.demoConfig == config ? .isSelected : [])
+                .accessibilityAddTraits(selection == option ? .isSelected : [])
             }
         }
     }
 }
 
 #Preview {
-    @Previewable @State var viewModel = DemoViewModel()
-    RadioButtonView(viewModel: $viewModel)
+    @Previewable @State var selection = DemoConfig.partnerApp
+    RadioButtonView(options: DemoConfig.allCases, selection: $selection) { config in
+        Text(config.rawValue)
+    }
 }
