@@ -9,12 +9,12 @@ import Foundation
 @testable import AppCore
 
 struct TestHelpers {
-    func session(testFlag: TestFlag = .none, defaultVersion: Int = 7) -> URLSession {
+    func session(testFlag: TestFlag = .partnerApp, defaultVersion: Int = 7) -> URLSession {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [MockURLProtocol.self]
         configuration.httpAdditionalHeaders = [
-            TrustonicAPI.Headers.testFlag.rawValue: testFlag.rawValue,
-            TrustonicAPI.Headers.version.rawValue: String(defaultVersion)
+            APIClient.Headers.testFlag.rawValue: testFlag.rawValue,
+            APIClient.Headers.version.rawValue: String(defaultVersion)
         ]
         return URLSession(configuration: configuration)
     }

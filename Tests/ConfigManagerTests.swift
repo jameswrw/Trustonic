@@ -5,12 +5,13 @@ import AppCore
 
 @MainActor
 struct ConfigManagerTests {
-    let defaults = UserDefaults()
+    let suiteName = "ConfigManagerTests.\(UUID().uuidString)"
     
     @Test func `stores shipped config when no config exists`() throws {
-        let manager = ConfigManager()
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        let manager = ConfigManager(defaults: defaults)
         defer {
-            defaults.removeObject(forKey: manager.storedConfigKey)
+            defaults.removePersistentDomain(forName: suiteName)
         }
 
         let url = try #require(Bundle.main.url(forResource: manager.shippedConfigName, withExtension: "json"))
@@ -25,9 +26,10 @@ struct ConfigManagerTests {
     }
     
     @Test func `stores shipped config when older config exists`() throws {
-        let manager = ConfigManager()
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        let manager = ConfigManager(defaults: defaults)
         defer {
-            defaults.removeObject(forKey: manager.storedConfigKey)
+            defaults.removePersistentDomain(forName: suiteName)
         }
         
         let url = try #require(Bundle.main.url(forResource: manager.shippedConfigName, withExtension: "json"))
@@ -44,9 +46,10 @@ struct ConfigManagerTests {
     }
     
     @Test func `dont replace newer stored config if shipped config is older`() throws {
-        let manager = ConfigManager()
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        let manager = ConfigManager(defaults: defaults)
         defer {
-            defaults.removeObject(forKey: manager.storedConfigKey)
+            defaults.removePersistentDomain(forName: suiteName)
         }
         
         let url = try #require(Bundle.main.url(forResource: manager.shippedConfigName, withExtension: "json"))

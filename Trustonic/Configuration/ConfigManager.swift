@@ -10,6 +10,12 @@ import AppCore
 
 struct ConfigManager {
     
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
+
     let shippedConfigName = "ShippedConfig"
     let storedConfigKey = "StoredConfig"
 
@@ -29,16 +35,16 @@ struct ConfigManager {
     /// Stores config in UserDefaults if is newer than the existing config (or there is no existing config)
     /// - Parameter config: Config to store
     func store(config: Config) {
-        let storedConfig = UserDefaults.standard.data(forKey: storedConfigKey)
+        let storedConfig = defaults.data(forKey: storedConfigKey)
             .flatMap { try? JSONDecoder().decode(Config.self, from: $0) }
         if storedConfig == nil || storedConfig!.version < config.version,
            let data = try? JSONEncoder().encode(config) {
-            UserDefaults.standard.set(data, forKey: storedConfigKey)
+            defaults.set(data, forKey: storedConfigKey)
         }
     }
     
     func appliedVersion() -> Int? {
-        let storedConfig = UserDefaults.standard.data(forKey: storedConfigKey)
+        let storedConfig = defaults.data(forKey: storedConfigKey)
             .flatMap { try? JSONDecoder().decode(Config.self, from: $0) }
         return storedConfig?.version
     }

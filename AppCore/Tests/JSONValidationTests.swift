@@ -41,7 +41,7 @@ struct JSONValidationTests {
     }
     
     @Test func `validate json config missing language`() async throws {
-        let session = testHelpers.session(testFlag: .missingLanguage)
+        let session = testHelpers.session(testFlag: .missingTranslation)
         defer { session.invalidateAndCancel() }
 
         let url = try #require(URL(string: "https://example.com/config"))

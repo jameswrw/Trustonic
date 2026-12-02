@@ -85,6 +85,7 @@
       "id": "1A2E95CA30C03862006F5249",
       "product": "Products/TrustonicTests.xctest",
       "product-type": "bundle.unit-test",
+      "dependencies": [ "Trustonic" ],
       "build-phases": [
         "compile-sources",
         "frameworks",
