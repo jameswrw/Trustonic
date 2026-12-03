@@ -31,11 +31,17 @@ struct JSONValidationTests {
             headers: [APIClient.Headers.testFlag.rawValue: TestFlag.invalidJSON.rawValue],
             log: log
         )
+        await manager.refresh(
+            version: 9,
+            headers: [APIClient.Headers.testFlag.rawValue: TestFlag.missingTranslation.rawValue],
+            log: log
+        )
         log.record(.tapIgnored)
 
         #expect(log.events.map(\.outcome) == [
             .refreshApplied(version: 8),
             .refreshIgnored(version: 6),
+            .refreshRejected,
             .refreshRejected,
             .tapIgnored
         ])
@@ -107,6 +113,7 @@ struct JSONValidationTests {
         #expect(httpResponse.statusCode == 200)
         
         let config = try JSONDecoder().decode(Config.self, from: data)
-        #expect(!config.validate())
+        #expect(config.validate())
+        #expect(config.apps.first(where: \.isHelpApp)?.appStoreId == nil)
     }
 }

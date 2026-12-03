@@ -15,9 +15,10 @@ public struct ConfigApp: Codable {
     public init(bundleId: String?, appStoreId: String?, urlScheme: String?, isHelpApp: Bool) {
         self.bundleId = present(bundleId)
         let id = present(appStoreId)
-        let digits = id?.hasPrefix("id") == true ? String(id!.dropFirst(2)) : id
+        let digits = id.map { $0.hasPrefix("id") ? String($0.dropFirst(2)) : $0 }
         self.appStoreId = digits.flatMap {
-            !$0.isEmpty && $0.utf8.allSatisfy { (48...57).contains($0) } ? id : nil
+            let digits = CharacterSet(charactersIn: "0123456789")
+            return !$0.isEmpty && $0.unicodeScalars.allSatisfy { digits.contains($0) } ? id : nil
         }
         self.urlScheme = present(urlScheme)
         self.isHelpApp = isHelpApp
@@ -45,8 +46,21 @@ public struct ConfigLanguages: Codable {
         self.values = values
     }
 
+    private struct LanguageKey: CodingKey {
+        let stringValue: String
+        let intValue: Int? = nil
+
+        init?(stringValue: String) { self.stringValue = stringValue }
+        init?(intValue: Int) { return nil }
+    }
+
     public init(from decoder: Decoder) throws {
-        values = try [String: ConfigStrings](from: decoder)
+        let container = try decoder.container(keyedBy: LanguageKey.self)
+        var languages: [String: ConfigStrings] = [:]
+        for key in container.allKeys {
+            languages[key.stringValue] = try container.decodeIfPresent(ConfigStrings.self, forKey: key)
+        }
+        values = languages
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -91,6 +105,10 @@ public struct ConfigFeatures: Codable {
 
     private enum CodingKeys: String, CodingKey { case requestHelp }
 
+    public init(requestHelp: Bool = false) {
+        self.requestHelp = requestHelp
+    }
+
     public init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         requestHelp = try values.decodeIfPresent(Bool.self, forKey: .requestHelp) ?? false
@@ -125,7 +143,7 @@ public struct Config: Codable {
         apps = try values.decodeIfPresent([ConfigApp].self, forKey: .apps) ?? []
         strings = try values.decodeIfPresent(ConfigLanguages.self, forKey: .strings) ?? ConfigLanguages(values: [:])
         features = try values.decodeIfPresent(ConfigFeatures.self, forKey: .features)
-            ?? JSONDecoder().decode(ConfigFeatures.self, from: Data("{}".utf8))
+            ?? ConfigFeatures()
     }
 
     public func validate() -> Bool {

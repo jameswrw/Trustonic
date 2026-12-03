@@ -57,7 +57,7 @@ struct RequestHelpView: View {
             Spacer(minLength: 48)
 
             Button {
-                if let scheme = viewModel.config?.apps?.first(where: \.isHelpApp)?.urlScheme,
+                if let scheme = viewModel.config?.apps.first(where: \.isHelpApp)?.urlScheme,
                    let url = URL(string: scheme) {
                     openURL(url)
                 }

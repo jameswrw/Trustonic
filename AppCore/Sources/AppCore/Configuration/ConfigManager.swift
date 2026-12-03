@@ -18,6 +18,7 @@ public struct ConfigManager {
     /// Stores a config only when it is newer than the stored config.
     @discardableResult
     public func store(config: Config) -> Bool {
+        guard config.validate() else { return false }
         let storedConfig = loadData().flatMap { try? JSONDecoder().decode(Config.self, from: $0) }
         guard storedConfig.map({ $0.version < config.version }) ?? true,
               let data = try? JSONEncoder().encode(config) else { return false }
@@ -29,7 +30,7 @@ public struct ConfigManager {
     public func refresh(version: Int, headers: [String: String] = [:], log: EventLog) async {
         do {
             let config = try await download(version: version, headers: headers)
-            guard config.validateDefaultLanguage() else {
+            guard config.validate() else {
                 log.record(.refreshRejected)
                 return
             }
