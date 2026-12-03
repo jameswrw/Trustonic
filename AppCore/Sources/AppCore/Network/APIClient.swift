@@ -7,7 +7,7 @@
 
 import Foundation
 
-public nonisolated struct APIClient {
+public nonisolated struct APIClient: Sendable {
     
     public enum TrustonicAPI: String {
         case baseURL = "https://www.example.com"
