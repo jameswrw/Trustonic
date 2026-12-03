@@ -20,9 +20,6 @@ public nonisolated struct APIClient: Sendable {
         case latency = "Mock-Latency-Milliseconds"
     }
     
-    // accessToken is a convenience hack for the test and is only set on the first screen.
-    // Don't complicate things with strict concurrency conformance.
-    nonisolated(unsafe) static var accessToken = ""
     private let baseURL: URL?
     private let urlSession: URLSession
     
@@ -68,20 +65,9 @@ public nonisolated struct APIClient: Sendable {
         path: String,
         headers: [String: String]
     ) throws -> URLRequest {
-        guard let baseURL = baseURL else { throw APIError.invalidURL }
-        
-        var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)
-        // Ensure we don’t lose any existing path on baseURL
-        let existingPath = components?.path ?? ""
-        let normalizedExisting = existingPath.hasSuffix("/") ? String(existingPath.dropLast()) : existingPath
-        let normalizedPath = path.hasPrefix("/") ? String(path.dropFirst()) : path
-        components?.path = normalizedExisting.isEmpty ? "/\(normalizedPath)" : "\(normalizedExisting)/\(normalizedPath)"
-
-        guard let url = components?.url else {
-            throw APIError.invalidURL
-        }
-
+        let url = try buildURL(path: path)
         var request = URLRequest(url: url)
+        
         request.httpMethod = "GET"
         request.httpBody = nil
         request.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -92,5 +78,21 @@ public nonisolated struct APIClient: Sendable {
         }
         
         return request
+    }
+    
+    private func buildURL(path: String) throws -> URL {
+        guard let baseURL = baseURL else { throw APIError.invalidURL }
+
+        var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)
+        // Ensure we don’t lose any existing path on baseURL
+        let existingPath = components?.path ?? ""
+        let normalizedExisting = existingPath.hasSuffix("/") ? String(existingPath.dropLast()) : existingPath
+        let normalizedPath = path.hasPrefix("/") ? String(path.dropFirst()) : path
+        components?.path = normalizedExisting.isEmpty ? "/\(normalizedPath)" : "\(normalizedExisting)/\(normalizedPath)"
+
+        guard let url = components?.url else {
+            throw APIError.invalidURL
+        }
+        return url
     }
 }

@@ -3,6 +3,15 @@ import Testing
 @testable import AppCore
 
 @MainActor
+private final class ControlledConfigService: ConfigService {
+    var pending: [Int: CheckedContinuation<Config, Error>] = [:]
+
+    func fetch(version: Int, headers: [String: String]) async throws -> Config {
+        try await withCheckedThrowingContinuation { pending[version] = $0 }
+    }
+}
+
+@MainActor
 struct RefreshTests {
     private func config(_ version: Int, language: String = "en") throws -> Config {
         let json = #"{"version":\#(version),"defaultLanguage":"\#(language)","strings":{"en":{"title":"Version \#(version)"}}}"#
@@ -11,27 +20,18 @@ struct RefreshTests {
 
     @Test func overlappingRefreshesKeepNewerVersionWhenOlderFinishesLast() async throws {
         var stored: Data?
-        let manager = ConfigManager(loadData: { stored }, saveData: { stored = $0 })
+        let service = ControlledConfigService()
+        let manager = ConfigManager(loadData: { stored }, saveData: { stored = $0 }, service: service)
         let log = EventLog()
-        var older: CheckedContinuation<Config, Error>?
-        var newer: CheckedContinuation<Config, Error>?
         let oldConfig = try config(6)
         let newConfig = try config(8)
 
-        let oldTask = Task { @MainActor in
-            await manager.refresh(log: log) {
-                try await withCheckedThrowingContinuation { older = $0 }
-            }
-        }
-        let newTask = Task { @MainActor in
-            await manager.refresh(log: log) {
-                try await withCheckedThrowingContinuation { newer = $0 }
-            }
-        }
-        while older == nil || newer == nil { await Task.yield() }
-        newer?.resume(returning: newConfig)
+        let oldTask = Task { await manager.refresh(version: 6, log: log) }
+        let newTask = Task { await manager.refresh(version: 8, log: log) }
+        while service.pending[6] == nil || service.pending[8] == nil { await Task.yield() }
+        service.pending.removeValue(forKey: 8)?.resume(returning: newConfig)
         await newTask.value
-        older?.resume(returning: oldConfig)
+        service.pending.removeValue(forKey: 6)?.resume(returning: oldConfig)
         await oldTask.value
 
         #expect(manager.currentConfig()?.version == 8)

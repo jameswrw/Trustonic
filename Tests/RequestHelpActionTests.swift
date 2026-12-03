@@ -149,6 +149,19 @@ struct RequestHelpActionTests {
         #expect(opener.opened.map(\.absoluteString) == ["tel:+15550100"])
     }
 
+    @Test func unavailableAndNoActionScreensHaveNoButton() throws {
+        let opener = FakeHelpOpener()
+        let disabled = try model(#"{"features":{"requestHelp":false},"strings":{"en":{"unavailableTitle":"Unavailable","unavailableMessage":"Please try again","openPage":"Open page"}},"helpUrl":"https://example.com"}"#, opener: opener)
+        #expect(disabled.requestHelpTitle() == "Unavailable")
+        #expect(disabled.requestHelpMessage() == "Please try again")
+        #expect(disabled.ctaText() == nil)
+
+        let noAction = try model(#"{"features":{"requestHelp":true},"strings":{"en":{"title":"Request help","message":"Choose help"}}}"#, opener: opener)
+        #expect(noAction.requestHelpTitle() == "Request help")
+        #expect(noAction.requestHelpMessage() == "Choose help")
+        #expect(noAction.ctaText() == nil)
+    }
+
     @Test func successfulInAppStoreDoesNotOpenExternalStore() async throws {
         let opener = FakeHelpOpener()
         opener.storeProductResult = true
