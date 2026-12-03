@@ -1,5 +1,6 @@
 import Foundation
 
+@MainActor
 public struct ConfigManager {
     private let loadData: () -> Data?
     private let saveData: (Data) -> Void
@@ -19,7 +20,7 @@ public struct ConfigManager {
     @discardableResult
     public func store(config: Config) -> Bool {
         guard config.validate() else { return false }
-        let storedConfig = loadData().flatMap { try? JSONDecoder().decode(Config.self, from: $0) }
+        let storedConfig = currentConfig()
         guard storedConfig.map({ $0.version < config.version }) ?? true,
               let data = try? JSONEncoder().encode(config) else { return false }
         saveData(data)
@@ -28,8 +29,14 @@ public struct ConfigManager {
 
     @MainActor
     public func refresh(version: Int, headers: [String: String] = [:], log: EventLog) async {
+        await refresh(log: log) {
+            try await download(version: version, headers: headers)
+        }
+    }
+
+    public func refresh(log: EventLog, fetch: @MainActor () async throws -> Config) async {
         do {
-            let config = try await download(version: version, headers: headers)
+            let config = try await fetch()
             guard config.validate() else {
                 log.record(.refreshRejected)
                 return
@@ -44,8 +51,15 @@ public struct ConfigManager {
         }
     }
 
+    public func currentConfig() -> Config? {
+        guard let data = loadData(),
+              let config = try? JSONDecoder().decode(Config.self, from: data),
+              config.validate() else { return nil }
+        return config
+    }
+
     public func appliedVersion() -> Int? {
-        loadData().flatMap { try? JSONDecoder().decode(Config.self, from: $0) }?.version
+        currentConfig()?.version
     }
 
     @MainActor public func download(version: Int, headers: [String: String] = [:]) async throws -> Config {

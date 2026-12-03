@@ -21,10 +21,10 @@ class DemoViewModel {
     }
     
     func updateConfig(with debugOptions: DebugOptions) async {
-        await configManager.updateConfig(toVersion: debugOptions.configVersion, log: eventLog)
+        await configManager.updateConfig(demoConfig, toVersion: debugOptions.configVersion, log: eventLog)
     }
     
-    func download(config: DemoConfig) async -> Config? {
-        await configManager.download(config: config)
+    func snapshot() -> Config? {
+        configManager.currentConfig()
     }
 }

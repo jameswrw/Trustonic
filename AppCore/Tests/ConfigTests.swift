@@ -91,7 +91,7 @@ struct ConfigTests {
         #expect(!app.isHelpApp)
     }
 
-    @Test func invalidDefaultLanguageCannotReplaceSavedConfig() throws {
+    @Test @MainActor func invalidDefaultLanguageCannotReplaceSavedConfig() throws {
         var saved: Data?
         let manager = ConfigManager(loadData: { saved }, saveData: { saved = $0 })
         let good = try decode(#"{"version":7,"strings":{"en":{}}}"#)

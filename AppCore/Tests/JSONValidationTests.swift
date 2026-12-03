@@ -48,6 +48,19 @@ struct JSONValidationTests {
         #expect(manager.appliedVersion() == 8)
     }
     
+    @Test(arguments: [
+        TestFlag.partnerApp, .missingTranslation, .invalidAppStoreId,
+        .partnerAppWithoutStoreID, .helpPage, .callSupport, .noAction, .featureOff
+    ])
+    func mockResponsesUseRequestedVersion(_ flag: TestFlag) async throws {
+        let session = testHelpers.session(testFlag: flag, defaultVersion: 42)
+        defer { session.invalidateAndCancel() }
+        let url = try #require(URL(string: "https://example.com/config"))
+        let (data, _) = try await session.data(from: url)
+        let config = try JSONDecoder().decode(Config.self, from: data)
+        #expect(config.version == 42)
+    }
+
     @Test func `validate json config success`() async throws {
         
         let session = testHelpers.session()

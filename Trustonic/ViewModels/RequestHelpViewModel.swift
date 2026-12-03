@@ -17,17 +17,19 @@ enum HelpPresentation: Identifiable {
 @Observable
 class RequestHelpViewModel {
     let demoConfig: DemoConfig
-    var config: Config?
+    let config: Config?
     private let preferredLanguages: [String]
     private let opener: any HelpOpener
     var presentation: HelpPresentation?
 
     init(
         demoConfig: DemoConfig,
+        config: Config? = nil,
         preferredLanguages: [String] = Locale.preferredLanguages,
         opener: any HelpOpener = SystemHelpOpener()
     ) {
         self.demoConfig = demoConfig
+        self.config = config
         self.preferredLanguages = preferredLanguages
         self.opener = opener
     }

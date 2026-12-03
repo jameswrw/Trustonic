@@ -32,9 +32,8 @@ private final class FakeHelpOpener: HelpOpener {
 @MainActor
 struct RequestHelpActionTests {
     private func model(_ json: String, opener: FakeHelpOpener) throws -> RequestHelpViewModel {
-        let model = RequestHelpViewModel(demoConfig: .partnerApp, preferredLanguages: ["en"], opener: opener)
-        model.config = try JSONDecoder().decode(Config.self, from: Data(json.utf8))
-        return model
+        let config = try JSONDecoder().decode(Config.self, from: Data(json.utf8))
+        return RequestHelpViewModel(demoConfig: .partnerApp, config: config, preferredLanguages: ["en"], opener: opener)
     }
 
     @Test func installedAppOpensAndFailureDoesNotOpenAnotherAction() async throws {

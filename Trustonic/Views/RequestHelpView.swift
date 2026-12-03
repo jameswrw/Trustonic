@@ -10,17 +10,8 @@ import AppCore
 
 struct RequestHelpView: View {
     @State var viewModel: RequestHelpViewModel
-    @State private var isLoading = true
-
     var body: some View {
-        Group {
-            if isLoading {
-                ProgressView("Loading help…")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                helpContent
-            }
-        }
+        helpContent
         .sheet(item: $viewModel.presentation) { presentation in
             switch presentation {
             case .page(let url):
@@ -28,13 +19,6 @@ struct RequestHelpView: View {
             case .install(let app):
                 InstallHelpView(viewModel: viewModel, app: app)
             }
-        }
-        .task {
-            isLoading = true
-            let config = await ConfigManager().download(config: viewModel.demoConfig)
-            guard !Task.isCancelled else { return }
-            viewModel.config = config
-            isLoading = false
         }
     }
 

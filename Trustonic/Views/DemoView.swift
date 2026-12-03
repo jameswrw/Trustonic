@@ -5,6 +5,8 @@ import Playgrounds
 struct DemoView: View {
     @State private var showingDebugMenu = false
     @State private var showingRequestHelp = false
+    @State private var helpSnapshot: Config?
+    @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel = DemoViewModel()
     @State var debugOptions = DebugOptions()
     
@@ -83,6 +85,7 @@ struct DemoView: View {
                     .foregroundStyle(.secondary)
                     
                     CapsuleButton(ctaText: "Open Request help") {
+                        helpSnapshot = viewModel.snapshot()
                         showingRequestHelp = true
                     }
                     .padding(.top, 24)
@@ -94,10 +97,18 @@ struct DemoView: View {
                 await viewModel.updateConfig(with: debugOptions)
             }
             .navigationDestination(isPresented: $showingRequestHelp) {
-                RequestHelpView(viewModel: RequestHelpViewModel(demoConfig: viewModel.demoConfig))
+                RequestHelpView(viewModel: RequestHelpViewModel(demoConfig: viewModel.demoConfig, config: helpSnapshot))
             }
             .navigationDestination(isPresented: $showingDebugMenu) {
                 DebugMenu(viewModel: $debugOptions)
+            }
+        }
+        .task {
+            await viewModel.updateConfig(with: debugOptions)
+        }
+        .onChange(of: scenePhase) { oldPhase, newPhase in
+            if oldPhase != .active && newPhase == .active {
+                Task { await viewModel.updateConfig(with: debugOptions) }
             }
         }
     }

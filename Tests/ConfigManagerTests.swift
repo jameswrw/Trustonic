@@ -7,6 +7,31 @@ import AppCore
 struct ConfigManagerTests {
     let suiteName = "ConfigManagerTests.\(UUID().uuidString)"
     
+    @Test func screenKeepsSnapshotWhileStoredConfigChanges() throws {
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let manager = ConfigManager(defaults: defaults)
+        manager.storeShippedConfig()
+        let initial = try #require(manager.currentConfig())
+        let screen = RequestHelpViewModel(demoConfig: .partnerApp, config: initial)
+        let newer = try JSONDecoder().decode(
+            Config.self,
+            from: Data(MockConfig.validConfig(version: initial.version + 1).utf8)
+        )
+        manager.store(config: newer)
+        #expect(screen.config?.version == initial.version)
+        #expect(manager.currentConfig()?.version == newer.version)
+    }
+
+    @Test func corruptStoredConfigIsReplacedByShippedConfig() throws {
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let manager = ConfigManager(defaults: defaults)
+        defaults.set(Data("{".utf8), forKey: manager.storedConfigKey)
+        manager.storeShippedConfig()
+        #expect(manager.currentConfig()?.version != nil)
+    }
+
     @Test func `stores shipped config when no config exists`() throws {
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         let manager = ConfigManager(defaults: defaults)

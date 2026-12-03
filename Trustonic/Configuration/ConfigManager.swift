@@ -23,20 +23,7 @@ extension ConfigManager {
         store(config: config)
     }
 
-    @MainActor
-    func updateConfig(toVersion version: Int, log: EventLog) async {
-        await refresh(
-            version: version,
-            headers: [APIClient.Headers.testFlag.rawValue: TestFlag.partnerApp.rawValue],
-            log: log
-        )
-    }
-
-    func download(config: DemoConfig) async -> Config? {
-        await download(config: config, version: 7)
-    }
-
-    private func download(config: DemoConfig, version: Int) async -> Config? {
+    func updateConfig(_ config: DemoConfig, toVersion version: Int, log: EventLog) async {
         let flag: TestFlag = switch config {
         case .partnerApp: .partnerApp
         case .partnerAppWithoutStoreID: .partnerAppWithoutStoreID
@@ -47,15 +34,10 @@ extension ConfigManager {
         case .missingTranslation: .missingTranslation
         case .invalidConfig: .invalidJSON
         }
-
-        do {
-            return try await download(
-                version: version,
-                headers: [APIClient.Headers.testFlag.rawValue: flag.rawValue]
-            )
-        } catch {
-            print(error)
-            return nil
-        }
+        await refresh(
+            version: version,
+            headers: [APIClient.Headers.testFlag.rawValue: flag.rawValue],
+            log: log
+        )
     }
 }

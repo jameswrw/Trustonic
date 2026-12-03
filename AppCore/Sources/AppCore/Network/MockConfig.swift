@@ -62,7 +62,7 @@ public enum MockConfig: String {
     case invalidAppStoreId =
 """
 {
-   "version":7,
+   "version":<VERSION>,
    "defaultLanguage":"en",
    "helpUrl":"https://example.com/help",
    "supportPhone":"+1-555-0100",
@@ -120,7 +120,7 @@ public enum MockConfig: String {
     case partnerAppWithoutStoreID =
 """
 {
-   "version":7,
+   "version":<VERSION>,
    "defaultLanguage":"en",
    "helpUrl":"https://example.com/help",
    "supportPhone":"+1-555-0100",
@@ -176,7 +176,7 @@ public enum MockConfig: String {
     case missingLanguage =
 """
 {
-   "version":7,
+   "version":<VERSION>,
    "defaultLanguage":"en",
    "helpUrl":"https://example.com/help",
    "supportPhone":"+1-555-0100",
@@ -210,7 +210,7 @@ public enum MockConfig: String {
     case onlySupportPhone =
 """
 {
-   "version":7,
+   "version":<VERSION>,
    "defaultLanguage":"en",
    "supportPhone":"+1-555-0100",
    "strings":{
@@ -247,7 +247,7 @@ public enum MockConfig: String {
     case featureOff =
 """
 {
-   "version":7,
+   "version":<VERSION>,
    "defaultLanguage":"en",
    "helpUrl":"https://example.com/help",
    "supportPhone":"+1-555-0100",
@@ -293,7 +293,7 @@ public enum MockConfig: String {
     case noApps =
 """
 {
-   "version":7,
+   "version":<VERSION>,
    "defaultLanguage":"en",
    "helpUrl":"https://example.com/help",
    "supportPhone":"+1-555-0100",
@@ -333,7 +333,7 @@ public enum MockConfig: String {
     case noAction =
 """
 {
-   "version":7,
+   "version":<VERSION>,
    "defaultLanguage":"en",
    "strings":{
       "en":{
@@ -370,8 +370,10 @@ public enum MockConfig: String {
     
     /// Returns a valid configuration JSON string with the specified version.
     public static func validConfig(version: Int) -> String {
-        var json = Self.configTemplate.rawValue
-        json = json.replacingOccurrences(of: "<VERSION>", with: String(version))
-        return json
+        Self.configTemplate.patchedVersion(version)
+    }
+
+    public func patchedVersion(_ version: Int) -> String {
+        rawValue.replacingOccurrences(of: "<VERSION>", with: String(version))
     }
 }

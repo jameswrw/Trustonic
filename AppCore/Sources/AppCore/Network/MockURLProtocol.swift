@@ -83,31 +83,33 @@ public final class MockURLProtocol: URLProtocol, @unchecked Sendable {
             let testFlag = testFlag(request: request)
             let version = versionOverride(request: request) ?? defaultVersion
             
+            let config: MockConfig
             switch testFlag {
-            case .partnerApp:
-                let config = MockConfig.validConfig(version: version)
-                return try jsonResponse(url: url, statusCode: 200, body: config)
             case .returnBadRequest:
                 return try jsonResponse(url: url, statusCode: 400, body: ["error": "Bad request"])
             case .returnServiceUnavailable:
                 return try jsonResponse(url: url, statusCode: 503, body: ["error": "Service unavailable"])
+            case .partnerApp:
+                config = .configTemplate
             case .missingTranslation:
-                return try jsonResponse(url: url, statusCode: 200, body: MockConfig.missingLanguage.rawValue)
+                config = .missingLanguage
             case .invalidJSON:
-                return try jsonResponse(url: url, statusCode: 200, body: MockConfig.invalidJSON.rawValue)
+                config = .invalidJSON
             case .invalidAppStoreId:
-                return try jsonResponse(url: url, statusCode: 200, body: MockConfig.invalidAppStoreId.rawValue)
+                config = .invalidAppStoreId
             case .partnerAppWithoutStoreID:
-                return try jsonResponse(url: url, statusCode: 200, body: MockConfig.partnerAppWithoutStoreID.rawValue)
+                config = .partnerAppWithoutStoreID
             case .helpPage:
-                return try jsonResponse(url: url, statusCode: 200, body: MockConfig.noApps.rawValue)
+                config = .noApps
             case .callSupport:
-                return try jsonResponse(url: url, statusCode: 200, body: MockConfig.onlySupportPhone.rawValue)
+                config = .onlySupportPhone
             case .noAction:
-                return try jsonResponse(url: url, statusCode: 200, body: MockConfig.noAction.rawValue)
+                config = .noAction
             case .featureOff:
-                return try jsonResponse(url: url, statusCode: 200, body: MockConfig.featureOff.rawValue)
+                config = .featureOff
             }
+            let json = config.patchedVersion(version)
+            return try jsonResponse(url: url, statusCode: 200, body: json)
         default:
             return try jsonResponse(url: url, statusCode: 404, body: ["error": "Not found"])
         }
