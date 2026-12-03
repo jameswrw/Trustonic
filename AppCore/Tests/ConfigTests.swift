@@ -101,6 +101,67 @@ struct ConfigTests {
         #expect(manager.appliedVersion() == 7)
     }
 
+    @Test func preferredLanguageAndMissingKeyFallback() throws {
+        let config = try decode("""
+        {"defaultLanguage":"en","strings":{
+            "en":{"title":"Request help","installButton":"Install app","message":"English"},
+            "es":{"title":"Solicitar ayuda","message":" "}
+        }}
+        """)
+        #expect(config.helpText(.title, preferredLanguages: ["es-MX", "en"]) == "Solicitar ayuda")
+        #expect(config.helpText(.installButton, preferredLanguages: ["es-ES"]) == "Install app")
+        #expect(config.helpText(.message, preferredLanguages: ["es"]) == "English")
+        #expect(config.helpText(.title, preferredLanguages: ["fr", "es"]) == "Solicitar ayuda")
+        #expect(config.helpText(.title, preferredLanguages: ["fr"]) == "Request help")
+        #expect(config.helpText(.openApp, preferredLanguages: ["es"]) == nil)
+    }
+
+    @Test func languageSelectionUsesFirstAvailableLanguageAndExactRegionalMatch() throws {
+        let config = try decode("""
+        {"defaultLanguage":"en","strings":{
+            "en":{"title":"English","message":"Default"},
+            "es":{"title":"Español","message":"Español"},
+            "es-MX":{"title":"Mexicano"},
+            "fr":{"title":"Français"}
+        }}
+        """)
+        #expect(config.helpText(.title, preferredLanguages: ["fr-CA", "es-MX"]) == "Français")
+        #expect(config.helpText(.title, preferredLanguages: ["es_mx"]) == "Mexicano")
+        #expect(config.helpText(.message, preferredLanguages: ["es-MX"]) == "Default")
+    }
+
+    @Test func actionSelectionFollowsPriorityAndFeatureFlag() throws {
+        let config = try decode("""
+        {"features":{"requestHelp":true},"strings":{"en":{}},
+         "helpUrl":"https://example.com/help","supportPhone":"123",
+         "apps":[{"bundleId":" ","isHelpApp":true},
+                 {"bundleId":"invalid id","isHelpApp":true},
+                 {"bundleId":"com.example.first","isHelpApp":true,"appStoreId":"bad"},
+                 {"bundleId":"com.example.second","isHelpApp":true}]}
+        """)
+        guard case .app(let app) = config.helpAction else {
+            Issue.record("Expected first valid help app")
+            return
+        }
+        #expect(app.bundleId == "com.example.first")
+        #expect(app.appStoreId == nil)
+
+        let page = try decode(#"{"features":{"requestHelp":true},"strings":{"en":{}},"apps":[{"isHelpApp":true}],"helpUrl":"https://example.com","supportPhone":"123"}"#)
+        if case .page(let url) = page.helpAction {
+            #expect(url.host == "example.com")
+        } else { Issue.record("Expected help page") }
+
+        let phone = try decode(#"{"features":{"requestHelp":true},"strings":{"en":{}},"helpUrl":"http://example.com","supportPhone":"123"}"#)
+        if case .phone(let number) = phone.helpAction {
+            #expect(number == "123")
+        } else { Issue.record("Expected support phone") }
+
+        let noAction = try decode(#"{"features":{"requestHelp":true},"strings":{"en":{}}}"#)
+        if case nil = noAction.helpAction {} else { Issue.record("Expected no action") }
+        let disabled = try decode(#"{"features":{"requestHelp":false},"strings":{"en":{}},"helpUrl":"https://example.com"}"#)
+        if case nil = disabled.helpAction {} else { Issue.record("Expected no action when disabled") }
+    }
+
     @Test func encodedConfigRoundTripsValidationAndValues() throws {
         let config = try decode(#"{"version":2,"strings":{"fr":{"title":"Bonjour"}},"defaultLanguage":"fr","helpUrl":"https://example.com","apps":[{"bundleId":"com.example.app","appStoreId":"id123","isHelpApp":true}]}"#)
         let restored = try JSONDecoder().decode(Config.self, from: JSONEncoder().encode(config))

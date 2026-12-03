@@ -150,8 +150,4 @@ public struct Config: Codable {
         strings.values[defaultLanguage] != nil
     }
 
-    /// Kept for the current screen until action selection moves into the domain layer.
-    public func validateAppStoreIds() -> Bool {
-        apps.contains { $0.isHelpApp && $0.bundleId != nil }
-    }
 }

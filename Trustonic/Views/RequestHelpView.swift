@@ -33,7 +33,6 @@ struct RequestHelpView: View {
 
     private var helpContent: some View {
         VStack(spacing: 0) {
-            Text(viewModel.demoConfig.rawValue)
             Spacer(minLength: 48)
 
             if viewModel.isHelpAvailable() {
@@ -56,14 +55,13 @@ struct RequestHelpView: View {
             }
             Spacer(minLength: 48)
 
-            Button {
-                if let scheme = viewModel.config?.apps.first(where: \.isHelpApp)?.urlScheme,
-                   let url = URL(string: scheme) {
-                    openURL(url)
-                }
-            } label: {
-                if let ctaText = viewModel.ctaText()
-                , viewModel.isHelpAvailable() {
+            if let ctaText = viewModel.ctaText() {
+                Button {
+                    if case .app(let app) = viewModel.action,
+                       let scheme = app.urlScheme, let url = URL(string: scheme) {
+                        openURL(url)
+                    }
+                } label: {
                     Text(ctaText)
                         .font(.headline)
                         .foregroundStyle(.primary)
@@ -72,9 +70,9 @@ struct RequestHelpView: View {
                         .background(.blue.opacity(0.12), in: Capsule())
                         .overlay(Capsule().stroke(.blue, lineWidth: 3))
                 }
+                .buttonStyle(.plain)
+                .padding(.bottom, 40)
             }
-            .buttonStyle(.plain)
-            .padding(.bottom, 40)
         }
         .padding()
     }

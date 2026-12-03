@@ -1,55 +1,42 @@
-//
-//  RequestHelpViewModel.swift
-//  Trustonic
-//
-//  Created by James Weatherley on 02/12/2026.
-//
-
+import Foundation
 import Observation
 import AppCore
 
 @Observable
 class RequestHelpViewModel {
-    var demoConfig: DemoConfig
+    let demoConfig: DemoConfig
     var config: Config?
-    
-    init(demoConfig: DemoConfig) {
+    private let preferredLanguages: [String]
+
+    init(demoConfig: DemoConfig, preferredLanguages: [String] = Locale.preferredLanguages) {
         self.demoConfig = demoConfig
+        self.preferredLanguages = preferredLanguages
     }
-    
+
+    var action: HelpAction? { config?.helpAction }
+
     func isHelpAvailable() -> Bool {
         config?.features.requestHelp ?? false
     }
-    
+
     func requestHelpTitle() -> String? {
-        if let requestHelp = config?.features.requestHelp, requestHelp {
-            config?.strings.en?.title
-        } else {
-            config?.strings.en?.unavailableTitle
-        }
+        text(isHelpAvailable() ? .title : .unavailableTitle)
     }
-    
+
     func requestHelpMessage() -> String? {
-        if let requestHelp = config?.features.requestHelp, requestHelp {
-            config?.strings.en?.message
-        } else {
-            config?.strings.en?.unavailableMessage
+        text(isHelpAvailable() ? .message : .unavailableMessage)
+    }
+
+    func ctaText() -> String? {
+        switch action {
+        case .app: text(.openApp)
+        case .page: text(.openPage)
+        case .phone: text(.callSupport)
+        case nil: nil
         }
     }
-    
-    func ctaText() -> String? {
-        var text: String? = nil
-        
-        if let config {
-            if config.validateAppStoreIds() {
-                text = config.strings.en?.openApp
-            } else if config.helpUrl != nil {
-                text = config.strings.en?.openPage
-            } else if config.supportPhone != nil {
-                text = config.strings.en?.callSupport
-            }
-        }
-        return text
+
+    func text(_ key: HelpString) -> String? {
+        config?.helpText(key, preferredLanguages: preferredLanguages)
     }
 }
-
