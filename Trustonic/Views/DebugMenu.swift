@@ -10,6 +10,7 @@ import SwiftUI
 struct DebugMenu: View {
     
     @Binding var viewModel: DebugOptions
+    var resetConfig: () -> Void = {}
     
     var body: some View {
         VStack(alignment: .leading) {
@@ -29,6 +30,9 @@ struct DebugMenu: View {
             Stepper("Pull to update config version: \(viewModel.configVersion)", value: $viewModel.configVersion, in: 1...Int.max)
                 .padding(.bottom, 24)
             
+            Button("Reset applied config to v1", action: resetConfig)
+                .padding(.bottom, 24)
+
             Toggle("Simulate partner app installed", isOn: $viewModel.simulateAppInstalled)
                 .padding(.bottom, 24)
 

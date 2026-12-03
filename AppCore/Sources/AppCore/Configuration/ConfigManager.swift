@@ -25,6 +25,11 @@ public struct ConfigManager {
     private let loadData: () -> Data?
     private let saveData: (Data) -> Void
     private let service: any ConfigService
+    private let resetState = ResetState()
+
+    private final class ResetState {
+        var generation = 0
+    }
 
     public init(
         loadData: @escaping () -> Data?,
@@ -48,6 +53,15 @@ public struct ConfigManager {
         return true
     }
 
+    /// Replaces the stored configuration, including with an older version.
+    @discardableResult
+    public func reset(config: Config) -> Bool {
+        guard config.validate(), let data = try? JSONEncoder().encode(config) else { return false }
+        resetState.generation += 1
+        saveData(data)
+        return true
+    }
+
     @MainActor
     public func refresh(version: Int, headers: [String: String] = [:], log: EventLog) async {
         await refresh(log: log) {
@@ -56,8 +70,10 @@ public struct ConfigManager {
     }
 
     public func refresh(log: EventLog, fetch: @MainActor () async throws -> Config) async {
+        let generation = resetState.generation
         do {
             let config = try await fetch()
+            guard generation == resetState.generation else { return }
             guard config.validate() else {
                 log.record(.refreshRejected(reason: .missingDefaultLanguage))
                 return

@@ -19,6 +19,7 @@ class DemoViewModel {
     private var latestRefreshID: UUID?
     private(set) var isRefreshingSelection = false
     private(set) var latestRequestedVersion: Int?
+    private var configRevision = 0
 
     init(configManager: ConfigManager = ConfigManager(), eventLog: EventLog = EventLog()) {
         self.configManager = configManager
@@ -26,7 +27,8 @@ class DemoViewModel {
     }
     
     var appliedVersion: Int? {
-        configManager.appliedVersion()
+        _ = configRevision
+        return configManager.appliedVersion()
     }
     
     func updateConfig(with debugOptions: DebugOptions) async {
@@ -59,6 +61,13 @@ class DemoViewModel {
             await task.value
             if latestRefreshID == refreshID { return }
         }
+    }
+
+    func resetConfig() {
+        guard let config = try? JSONDecoder().decode(Config.self, from: Data(MockConfig.validConfig(version: 1).utf8)),
+              configManager.reset(config: config) else { return }
+        latestRequestedVersion = nil
+        configRevision += 1
     }
 
     func snapshot() -> Config? {

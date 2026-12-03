@@ -10,6 +10,7 @@ import AppCore
 
 struct RequestHelpView: View {
     @State var viewModel: RequestHelpViewModel
+    
     var body: some View {
         helpContent
         .sheet(item: $viewModel.presentation, onDismiss: viewModel.presentationDidDismiss) { presentation in

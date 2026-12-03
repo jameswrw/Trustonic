@@ -24,6 +24,8 @@ extension ConfigManager {
     }
 
     func updateConfig(_ config: DemoConfig, option: ConfigOption, version: Int, latencyMilliseconds: Int, log: EventLog) async {
+       
+        // Map from DemoConfig which has user facing strings to AppCore's TestFlag which doesn't.
         let selectedFlag: TestFlag = switch config {
         case .partnerApp: .partnerApp
         case .partnerAppWithoutStoreID: .partnerAppWithoutStoreID
@@ -35,11 +37,14 @@ extension ConfigManager {
         case .missingTranslation: .partnerApp
         case .invalidConfig: .invalidJSON
         }
+        
+        // This time map from the debug menu options.
         let flag: TestFlag = switch option {
         case .valid: selectedFlag
         case .invalidJSON: .invalidJSON
         case .invalidLanguage: .missingTranslation
         }
+        
         await refresh(
             version: version,
             headers: [

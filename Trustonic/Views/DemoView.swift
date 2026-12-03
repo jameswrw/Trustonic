@@ -65,7 +65,12 @@ struct DemoView: View {
                         Text(config.rawValue)
                     }
                     .padding(.bottom, 20)
-                    
+
+                    if viewModel.isRefreshingSelection {
+                        ProgressView("Updating config…")
+                            .padding(.bottom, 20)
+                    }
+
                     Divider()
                         .padding(.bottom, 14)
                     
@@ -89,9 +94,6 @@ struct DemoView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     
-                    if viewModel.isRefreshingSelection {
-                        ProgressView("Updating config…")
-                    }
                     CapsuleButton(ctaText: "Open Request help") {
                         await viewModel.waitForLatestRefresh()
                         helpSnapshot = viewModel.snapshot()
@@ -114,7 +116,7 @@ struct DemoView: View {
                 ))
             }
             .navigationDestination(isPresented: $showingDebugMenu) {
-                DebugMenu(viewModel: $debugOptions)
+                DebugMenu(viewModel: $debugOptions, resetConfig: viewModel.resetConfig)
             }
         }
         .onChange(of: viewModel.demoConfig) {

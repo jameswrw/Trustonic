@@ -39,6 +39,20 @@ struct DebugRefreshTests {
         }
     }
 
+    @Test func resetRestoresVersionOneAndAllowsNewerRefresh() async throws {
+        var stored: Data?
+        let manager = ConfigManager(loadData: { stored }, saveData: { stored = $0 })
+        let newer = try JSONDecoder().decode(Config.self, from: Data(MockConfig.validConfig(version: 9).utf8))
+        #expect(manager.store(config: newer))
+        let model = DemoViewModel(configManager: manager)
+
+        model.resetConfig()
+        #expect(model.appliedVersion == 1)
+        #expect(manager.currentConfig()?.version == 1)
+        #expect(manager.store(config: newer))
+        #expect(manager.appliedVersion() == 9)
+    }
+
     @Test func speedSliderMapsToInverseLatency() {
         let options = DebugOptions(networkSpeed: 100)
         #expect(options.latencyMilliseconds == 2_000)
