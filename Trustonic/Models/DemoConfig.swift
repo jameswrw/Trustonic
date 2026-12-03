@@ -8,6 +8,7 @@
 enum DemoConfig: String, CaseIterable, Identifiable {
     case partnerApp = "Partner app"
     case partnerAppWithoutStoreID = "Partner app, no App Store ID"
+    case partnerAppInvalidStoreID = "Partner app, invalid App Store ID"
     case helpPage = "Help page"
     case callSupport = "Call support"
     case noAction = "No action"

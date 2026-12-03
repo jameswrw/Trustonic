@@ -3,17 +3,32 @@ import UIKit
 
 @MainActor
 protocol HelpOpener {
-    func isAppInstalled(scheme: URL) -> Bool
     func open(_ url: URL) async -> Bool
     func openStoreProduct(id: String) async -> Bool
     func openAppStore(id: String?) async
 }
 
-struct SystemHelpOpener: HelpOpener {
-    func isAppInstalled(scheme: URL) -> Bool {
-        UIApplication.shared.canOpenURL(scheme)
+struct SimulatedInstalledAppOpener: HelpOpener {
+    private let system = SystemHelpOpener()
+
+    func open(_ url: URL) async -> Bool {
+        if url.scheme?.lowercased() == "tel" {
+            return await system.open(url)
+        }
+        print("Partner app opening simulated")
+        return true
     }
 
+    func openStoreProduct(id: String) async -> Bool {
+        await system.openStoreProduct(id: id)
+    }
+
+    func openAppStore(id: String?) async {
+        await system.openAppStore(id: id)
+    }
+}
+
+struct SystemHelpOpener: HelpOpener {
     func open(_ url: URL) async -> Bool {
         await UIApplication.shared.open(url)
     }

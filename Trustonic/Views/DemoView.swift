@@ -16,8 +16,13 @@ struct DemoView: View {
             "v\(version) applied"
         case .refreshIgnored(let version):
             "v\(version) ignored, not newer"
-        case .refreshRejected:
-            "Refresh rejected"
+        case .refreshRejected(let reason):
+            switch reason {
+            case .invalidJSON: "Refresh rejected: invalid JSON"
+            case .missingDefaultLanguage: "Refresh rejected: default language has no strings"
+            case .invalidConfig: "Refresh rejected: invalid config"
+            case .requestFailed: "Refresh rejected: request failed"
+            }
         case .tapIgnored:
             "Tap ignored, already opening"
         }
@@ -94,13 +99,24 @@ struct DemoView: View {
                 .frame(maxWidth: 500, alignment: .leading)
             }
             .refreshable {
-                await viewModel.updateConfig(with: debugOptions)
+                viewModel.startRefresh(with: debugOptions)
             }
             .navigationDestination(isPresented: $showingRequestHelp) {
-                RequestHelpView(viewModel: RequestHelpViewModel(demoConfig: viewModel.demoConfig, config: helpSnapshot))
+                RequestHelpView(viewModel: RequestHelpViewModel(
+                    demoConfig: viewModel.demoConfig,
+                    config: helpSnapshot,
+                    opener: debugOptions.simulateAppInstalled ? SimulatedInstalledAppOpener() : SystemHelpOpener(),
+                    eventLog: viewModel.eventLog
+                ))
             }
             .navigationDestination(isPresented: $showingDebugMenu) {
                 DebugMenu(viewModel: $debugOptions)
+            }
+        }
+        .onChange(of: viewModel.demoConfig) {
+            if let applied = viewModel.appliedVersion,
+               debugOptions.configVersion <= applied, applied < Int.max {
+                debugOptions.configVersion = applied + 1
             }
         }
         .task {

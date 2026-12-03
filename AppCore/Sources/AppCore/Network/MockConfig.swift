@@ -361,7 +361,7 @@ public enum MockConfig: String {
       }
    },
    "features":{
-      "requestHelp":false
+      "requestHelp":true
    }
 }
 """

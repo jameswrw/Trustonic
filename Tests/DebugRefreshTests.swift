@@ -1,0 +1,66 @@
+import Foundation
+import Testing
+import AppCore
+@testable import Trustonic
+
+@MainActor
+struct DebugRefreshTests {
+    @Test func speedSliderMapsToInverseLatency() {
+        let options = DebugOptions(networkSpeed: 100)
+        #expect(options.latencyMilliseconds == 2_000)
+        options.networkSpeed = 2_000
+        #expect(options.latencyMilliseconds == 100)
+        options.networkSpeed = 1_050
+        #expect(options.latencyMilliseconds == 1_050)
+    }
+
+    @Test func debugFailuresOverrideSelectedFixtureAndKeepLastGoodConfig() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [MockURLProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        var stored: Data?
+        let manager = ConfigManager(
+            loadData: { stored },
+            saveData: { stored = $0 },
+            client: APIClient(urlSession: session)
+        )
+        let log = EventLog()
+        await manager.updateConfig(.helpPage, option: .valid, version: 8, latencyMilliseconds: 100, log: log)
+        #expect(manager.currentConfig()?.version == 8)
+        if case .page = manager.currentConfig()?.helpAction {} else {
+            Issue.record("Expected the selected help page fixture")
+        }
+
+        await manager.updateConfig(.helpPage, option: .invalidJSON, version: 9, latencyMilliseconds: 100, log: log)
+        await manager.updateConfig(.helpPage, option: .invalidLanguage, version: 10, latencyMilliseconds: 100, log: log)
+        #expect(manager.currentConfig()?.version == 8)
+        #expect(log.events.map(\.outcome) == [
+            .refreshApplied(version: 8),
+            .refreshRejected(reason: .invalidJSON),
+            .refreshRejected(reason: .missingDefaultLanguage)
+        ])
+    }
+
+    @Test func demoFixturesIncludeNoActionAndMissingTranslation() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [MockURLProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        var stored: Data?
+        let manager = ConfigManager(
+            loadData: { stored },
+            saveData: { stored = $0 },
+            client: APIClient(urlSession: session)
+        )
+        let log = EventLog()
+        await manager.updateConfig(.noAction, option: .valid, version: 8, latencyMilliseconds: 100, log: log)
+        let noAction = try #require(manager.currentConfig())
+        #expect(noAction.features.requestHelp)
+        if case nil = noAction.helpAction {} else { Issue.record("Expected no action") }
+        await manager.updateConfig(.missingTranslation, option: .valid, version: 9, latencyMilliseconds: 100, log: log)
+        let translated = try #require(manager.currentConfig())
+        #expect(translated.helpText(.installButton, preferredLanguages: ["es"]) == "Install app")
+        #expect(translated.helpText(.title, preferredLanguages: ["es"]) == "Solicitar ayuda")
+    }
+}

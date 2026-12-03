@@ -6,7 +6,7 @@
 //
 import Foundation
 
-public enum TestFlag: String {
+public enum TestFlag: String, Sendable {
     case partnerApp
     case helpPage
     case callSupport
@@ -52,9 +52,10 @@ public final class MockURLProtocol: URLProtocol, @unchecked Sendable {
         
         Task.detached {
             let client = self.client
-            // Simulate network latency (500–2000 ms)
-            let delayNs = UInt64.random(in: 500_000_000...2_000_000_000)
-            try? await Task.sleep(nanoseconds: delayNs)
+            let milliseconds = request.value(forHTTPHeaderField: APIClient.Headers.latency.rawValue)
+                .flatMap(Int.init) ?? 500
+            let delay = min(max(milliseconds, 0), 2_000)
+            try? await Task.sleep(for: .milliseconds(delay))
             
             let method = request.httpMethod ?? "GET"
             let path = url.path

@@ -5,22 +5,29 @@ import AppCore
 
 @MainActor
 private final class FakeHelpOpener: HelpOpener {
-    var installed = false
     var openResult = true
     var storeProductResult = false
     var opened: [URL] = []
     var storeProducts: [String] = []
     var storeDestinations: [String?] = []
-
-    func isAppInstalled(scheme: URL) -> Bool { installed }
+    var suspendOpen = false
+    var openContinuation: CheckedContinuation<Bool, Never>?
+    var suspendStore = false
+    var storeContinuation: CheckedContinuation<Bool, Never>?
 
     func open(_ url: URL) async -> Bool {
         opened.append(url)
+        if suspendOpen {
+            return await withCheckedContinuation { openContinuation = $0 }
+        }
         return openResult
     }
 
     func openStoreProduct(id: String) async -> Bool {
         storeProducts.append(id)
+        if suspendStore {
+            return await withCheckedContinuation { storeContinuation = $0 }
+        }
         return storeProductResult
     }
 
@@ -31,15 +38,65 @@ private final class FakeHelpOpener: HelpOpener {
 
 @MainActor
 struct RequestHelpActionTests {
-    private func model(_ json: String, opener: FakeHelpOpener) throws -> RequestHelpViewModel {
+    private func model(_ json: String, opener: FakeHelpOpener, log: EventLog? = nil) throws -> RequestHelpViewModel {
         let config = try JSONDecoder().decode(Config.self, from: Data(json.utf8))
-        return RequestHelpViewModel(demoConfig: .partnerApp, config: config, preferredLanguages: ["en"], opener: opener)
+        return RequestHelpViewModel(demoConfig: .partnerApp, config: config, preferredLanguages: ["en"], opener: opener, eventLog: log ?? EventLog())
     }
 
-    @Test func installedAppOpensAndFailureDoesNotOpenAnotherAction() async throws {
+    @Test(arguments: [
+        #"{"features":{"requestHelp":true},"strings":{"en":{}},"apps":[{"bundleId":"com.example.app","urlScheme":"partner://","isHelpApp":true}]}"#,
+        #"{"features":{"requestHelp":true},"strings":{"en":{}},"supportPhone":"123"}"#
+    ])
+    func repeatedTapsDuringExternalOpenAreIgnored(json: String) async throws {
         let opener = FakeHelpOpener()
-        opener.installed = true
-        opener.openResult = false
+        opener.suspendOpen = true
+        let log = EventLog()
+        let model = try model(json, opener: opener, log: log)
+        let first = Task { await model.performAction() }
+        while opener.openContinuation == nil { await Task.yield() }
+        await model.performAction()
+        #expect(opener.opened.count == 1)
+        #expect(log.events.map(\.outcome) == [.tapIgnored])
+        opener.openContinuation?.resume(returning: true)
+        await first.value
+    }
+
+    @Test func repeatedPageTapsAreIgnoredUntilDismissed() async throws {
+        let log = EventLog()
+        let model = try model(#"{"features":{"requestHelp":true},"strings":{"en":{}},"helpUrl":"https://example.com"}"#, opener: FakeHelpOpener(), log: log)
+        await model.performAction()
+        await model.performAction()
+        #expect(log.events.map(\.outcome) == [.tapIgnored])
+        model.presentation = nil
+        model.presentationDidDismiss()
+        await model.performAction()
+        if case .page = model.presentation {} else { Issue.record("Expected page to reopen") }
+        #expect(log.events.count == 1)
+    }
+
+    @Test func repeatedInstallTapsAreIgnored() async throws {
+        let opener = FakeHelpOpener()
+        opener.suspendStore = true
+        let log = EventLog()
+        let model = try model(#"{"features":{"requestHelp":true},"strings":{"en":{}},"apps":[{"bundleId":"com.example.app","appStoreId":"id123","isHelpApp":true}]}"#, opener: opener, log: log)
+        await model.performAction()
+        guard case .install(let app) = model.presentation else {
+            Issue.record("Expected install sheet")
+            return
+        }
+        await model.performAction()
+        let first = Task { await model.install(app) }
+        while opener.storeContinuation == nil { await Task.yield() }
+        await model.install(app)
+        #expect(opener.storeProducts == ["id123"])
+        #expect(log.events.map(\.outcome) == [.tapIgnored, .tapIgnored])
+        opener.storeContinuation?.resume(returning: false)
+        await first.value
+        #expect(opener.storeDestinations == ["id123"])
+    }
+
+    @Test func installedAppOpensWithoutPresentingInstall() async throws {
+        let opener = FakeHelpOpener()
         let model = try model(#"{"features":{"requestHelp":true},"strings":{"en":{}},"helpUrl":"https://example.com","apps":[{"bundleId":"com.example.app","urlScheme":"partner://","isHelpApp":true}]}"#, opener: opener)
         await model.performAction()
         #expect(opener.opened.map(\.absoluteString) == ["partner://"])
@@ -49,8 +106,10 @@ struct RequestHelpActionTests {
 
     @Test func missingAppShowsInstallAndStoreFailureOpensExternalStore() async throws {
         let opener = FakeHelpOpener()
+        opener.openResult = false
         let model = try model(#"{"features":{"requestHelp":true},"strings":{"en":{}},"apps":[{"bundleId":"com.example.app","urlScheme":"partner://","appStoreId":"id123","isHelpApp":true}]}"#, opener: opener)
         await model.performAction()
+        #expect(opener.opened.map(\.absoluteString) == ["partner://"])
         guard case .install(let app) = model.presentation else {
             Issue.record("Expected install sheet")
             return

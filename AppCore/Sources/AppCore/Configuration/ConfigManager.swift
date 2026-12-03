@@ -1,19 +1,40 @@
 import Foundation
 
 @MainActor
+public protocol ConfigService {
+    func fetch(version: Int, headers: [String: String]) async throws -> Config
+}
+
+@MainActor
+public struct APIConfigService: ConfigService {
+    private let client: APIClient
+
+    public init(client: APIClient = APIClient()) {
+        self.client = client
+    }
+
+    public func fetch(version: Int, headers: [String: String]) async throws -> Config {
+        var headers = headers
+        headers[APIClient.Headers.version.rawValue] = String(version)
+        return try await client.request(url: .config, headers: headers)
+    }
+}
+
+@MainActor
 public struct ConfigManager {
     private let loadData: () -> Data?
     private let saveData: (Data) -> Void
-    private let client: APIClient
+    private let service: any ConfigService
 
     public init(
         loadData: @escaping () -> Data?,
         saveData: @escaping (Data) -> Void,
-        client: APIClient = APIClient()
+        client: APIClient = APIClient(),
+        service: (any ConfigService)? = nil
     ) {
         self.loadData = loadData
         self.saveData = saveData
-        self.client = client
+        self.service = service ?? APIConfigService(client: client)
     }
 
     /// Stores a config only when it is newer than the stored config.
@@ -38,7 +59,7 @@ public struct ConfigManager {
         do {
             let config = try await fetch()
             guard config.validate() else {
-                log.record(.refreshRejected)
+                log.record(.refreshRejected(reason: .missingDefaultLanguage))
                 return
             }
             if store(config: config) {
@@ -46,8 +67,20 @@ public struct ConfigManager {
             } else {
                 log.record(.refreshIgnored(version: config.version))
             }
+        } catch APIError.decodingError(let error) {
+            let reason: LogEvent.RejectionReason
+            if case DecodingError.dataCorrupted = error {
+                reason = .invalidJSON
+            } else {
+                reason = .invalidConfig
+            }
+            log.record(.refreshRejected(reason: reason))
+        } catch DecodingError.dataCorrupted {
+            log.record(.refreshRejected(reason: .invalidJSON))
+        } catch is DecodingError {
+            log.record(.refreshRejected(reason: .invalidConfig))
         } catch {
-            log.record(.refreshRejected)
+            log.record(.refreshRejected(reason: .requestFailed))
         }
     }
 
@@ -63,8 +96,6 @@ public struct ConfigManager {
     }
 
     @MainActor public func download(version: Int, headers: [String: String] = [:]) async throws -> Config {
-        var headers = headers
-        headers[APIClient.Headers.version.rawValue] = String(version)
-        return try await client.request(url: .config, headers: headers)
+        try await service.fetch(version: version, headers: headers)
     }
 }

@@ -29,12 +29,15 @@ struct DebugMenu: View {
             Stepper("Pull to update config version: \(viewModel.configVersion)", value: $viewModel.configVersion, in: 1...Int.max)
                 .padding(.bottom, 24)
             
+            Toggle("Simulate partner app installed", isOn: $viewModel.simulateAppInstalled)
+                .padding(.bottom, 24)
+
             Text("Network speed")
-            Text("Adjust the simulated network latency between 2,000ms and 100ms")
+            Text("Simulated latency: \(viewModel.latencyMilliseconds) ms")
                 .font(.subheadline)
             HStack {
                 Label("", systemImage: "tortoise.fill")
-                Slider(value: $viewModel.networkLatency, in: 100...2000)
+                Slider(value: $viewModel.networkSpeed, in: 100...2000)
                 Label("", systemImage: "hare.fill")
             }
             Spacer()

@@ -10,12 +10,17 @@ import Observation
 @Observable
 class DebugOptions {
     var configOption: ConfigOption
-    var networkLatency: Double // milliseconds
+    var simulateAppInstalled = false
+    var networkSpeed: Double
+
+    var latencyMilliseconds: Int {
+        Int((2_100 - min(max(networkSpeed, 100), 2_000)).rounded())
+    }
     var configVersion: Int
     
-    init(debugOption: ConfigOption = .valid, networkLatency: Double = 500, configVersion: Int = 7) {
+    init(debugOption: ConfigOption = .valid, networkSpeed: Double = 500, configVersion: Int = 7) {
         self.configOption = debugOption
-        self.networkLatency = networkLatency
-        self .configVersion = configVersion
+        self.networkSpeed = networkSpeed
+        self.configVersion = configVersion
     }
 }

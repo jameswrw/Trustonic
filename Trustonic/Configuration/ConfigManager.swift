@@ -23,20 +23,29 @@ extension ConfigManager {
         store(config: config)
     }
 
-    func updateConfig(_ config: DemoConfig, toVersion version: Int, log: EventLog) async {
-        let flag: TestFlag = switch config {
+    func updateConfig(_ config: DemoConfig, option: ConfigOption, version: Int, latencyMilliseconds: Int, log: EventLog) async {
+        let selectedFlag: TestFlag = switch config {
         case .partnerApp: .partnerApp
         case .partnerAppWithoutStoreID: .partnerAppWithoutStoreID
+        case .partnerAppInvalidStoreID: .invalidAppStoreId
         case .helpPage: .helpPage
         case .callSupport: .callSupport
         case .noAction: .noAction
         case .featureOff: .featureOff
-        case .missingTranslation: .missingTranslation
+        case .missingTranslation: .partnerApp
         case .invalidConfig: .invalidJSON
+        }
+        let flag: TestFlag = switch option {
+        case .valid: selectedFlag
+        case .invalidJSON: .invalidJSON
+        case .invalidLanguage: .missingTranslation
         }
         await refresh(
             version: version,
-            headers: [APIClient.Headers.testFlag.rawValue: flag.rawValue],
+            headers: [
+                APIClient.Headers.testFlag.rawValue: flag.rawValue,
+                APIClient.Headers.latency.rawValue: String(latencyMilliseconds)
+            ],
             log: log
         )
     }

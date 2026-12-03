@@ -41,24 +41,41 @@ struct JSONValidationTests {
         #expect(log.events.map(\.outcome) == [
             .refreshApplied(version: 8),
             .refreshIgnored(version: 6),
-            .refreshRejected,
-            .refreshRejected,
+            .refreshRejected(reason: .invalidJSON),
+            .refreshRejected(reason: .missingDefaultLanguage),
             .tapIgnored
         ])
         #expect(manager.appliedVersion() == 8)
     }
     
     @Test(arguments: [
-        TestFlag.partnerApp, .missingTranslation, .invalidAppStoreId,
-        .partnerAppWithoutStoreID, .helpPage, .callSupport, .noAction, .featureOff
+        TestFlag.partnerApp.rawValue, TestFlag.missingTranslation.rawValue,
+        TestFlag.invalidAppStoreId.rawValue, TestFlag.partnerAppWithoutStoreID.rawValue,
+        TestFlag.helpPage.rawValue, TestFlag.callSupport.rawValue,
+        TestFlag.noAction.rawValue, TestFlag.featureOff.rawValue
     ])
-    func mockResponsesUseRequestedVersion(_ flag: TestFlag) async throws {
+    func mockResponsesUseRequestedVersion(_ flagValue: String) async throws {
+        let flag = try #require(TestFlag(rawValue: flagValue))
         let session = testHelpers.session(testFlag: flag, defaultVersion: 42)
         defer { session.invalidateAndCancel() }
         let url = try #require(URL(string: "https://example.com/config"))
         let (data, _) = try await session.data(from: url)
         let config = try JSONDecoder().decode(Config.self, from: data)
         #expect(config.version == 42)
+    }
+
+    @Test func mockUsesRequestedLatency() async throws {
+        let session = testHelpers.session()
+        defer { session.invalidateAndCancel() }
+        let url = try #require(URL(string: "https://example.com/config"))
+        var request = URLRequest(url: url)
+        request.setValue("350", forHTTPHeaderField: APIClient.Headers.latency.rawValue)
+        let clock = ContinuousClock()
+        let start = clock.now
+        let (_, response) = try await session.data(for: request)
+        let elapsed = start.duration(to: clock.now)
+        #expect((response as? HTTPURLResponse)?.statusCode == 200)
+        #expect(elapsed >= .milliseconds(300))
     }
 
     @Test func `validate json config success`() async throws {

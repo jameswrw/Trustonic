@@ -21,9 +21,23 @@ class DemoViewModel {
     }
     
     func updateConfig(with debugOptions: DebugOptions) async {
-        await configManager.updateConfig(demoConfig, toVersion: debugOptions.configVersion, log: eventLog)
+        let config = demoConfig
+        let option = debugOptions.configOption
+        let version = debugOptions.configVersion
+        let latency = debugOptions.latencyMilliseconds
+        await configManager.updateConfig(config, option: option, version: version, latencyMilliseconds: latency, log: eventLog)
     }
     
+    func startRefresh(with debugOptions: DebugOptions) {
+        let config = demoConfig
+        let option = debugOptions.configOption
+        let version = debugOptions.configVersion
+        let latency = debugOptions.latencyMilliseconds
+        Task {
+            await configManager.updateConfig(config, option: option, version: version, latencyMilliseconds: latency, log: eventLog)
+        }
+    }
+
     func snapshot() -> Config? {
         configManager.currentConfig()
     }

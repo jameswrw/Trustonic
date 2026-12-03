@@ -49,7 +49,7 @@ struct RefreshTests {
         let invalid = try config(9, language: "fr")
         await manager.refresh(log: log) { invalid }
         #expect(manager.currentConfig()?.version == 8)
-        #expect(log.events.map(\.outcome) == [.refreshRejected, .refreshRejected])
+        #expect(log.events.map(\.outcome) == [.refreshRejected(reason: .invalidJSON), .refreshRejected(reason: .missingDefaultLanguage)])
     }
 
     @Test func invalidStoredDataDoesNotBlockAValidConfig() throws {

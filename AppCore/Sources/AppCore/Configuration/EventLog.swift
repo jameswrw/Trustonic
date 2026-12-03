@@ -2,10 +2,17 @@ import Foundation
 import Observation
 
 public struct LogEvent: Identifiable {
+    public enum RejectionReason: Equatable {
+        case invalidJSON
+        case missingDefaultLanguage
+        case invalidConfig
+        case requestFailed
+    }
+
     public enum Event: Equatable {
         case refreshApplied(version: Int)
         case refreshIgnored(version: Int)
-        case refreshRejected
+        case refreshRejected(reason: RejectionReason)
         case tapIgnored
     }
 

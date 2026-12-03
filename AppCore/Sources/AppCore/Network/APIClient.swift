@@ -17,6 +17,7 @@ public nonisolated struct APIClient: Sendable {
     public enum Headers: String {
         case version = "Version"
         case testFlag = "TestFlag"
+        case latency = "Mock-Latency-Milliseconds"
     }
     
     // accessToken is a convenience hack for the test and is only set on the first screen.
