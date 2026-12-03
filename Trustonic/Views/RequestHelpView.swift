@@ -10,7 +10,6 @@ import AppCore
 
 struct RequestHelpView: View {
     @State var viewModel: RequestHelpViewModel
-    @Environment(\.openURL) private var openURL
     @State private var isLoading = true
 
     var body: some View {
@@ -20,6 +19,14 @@ struct RequestHelpView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 helpContent
+            }
+        }
+        .sheet(item: $viewModel.presentation) { presentation in
+            switch presentation {
+            case .page(let url):
+                HelpPageView(url: url)
+            case .install(let app):
+                InstallHelpView(viewModel: viewModel, app: app)
             }
         }
         .task {
@@ -56,22 +63,9 @@ struct RequestHelpView: View {
             Spacer(minLength: 48)
 
             if let ctaText = viewModel.ctaText() {
-                Button {
-                    if case .app(let app) = viewModel.action,
-                       let scheme = app.urlScheme, let url = URL(string: scheme) {
-                        openURL(url)
-                    }
-                } label: {
-                    Text(ctaText)
-                        .font(.headline)
-                        .foregroundStyle(.primary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(.blue.opacity(0.12), in: Capsule())
-                        .overlay(Capsule().stroke(.blue, lineWidth: 3))
+                CapsuleButton(ctaText: ctaText) {
+                    await viewModel.performAction()
                 }
-                .buttonStyle(.plain)
-                .padding(.bottom, 40)
             }
         }
         .padding()

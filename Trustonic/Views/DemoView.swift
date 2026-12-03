@@ -4,6 +4,7 @@ import Playgrounds
 
 struct DemoView: View {
     @State private var showingDebugMenu = false
+    @State private var showingRequestHelp = false
     @State private var viewModel = DemoViewModel()
     @State var debugOptions = DebugOptions()
     
@@ -81,18 +82,9 @@ struct DemoView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     
-                    NavigationLink {
-                        RequestHelpView(viewModel: RequestHelpViewModel(demoConfig: viewModel.demoConfig))
-                    } label: {
-                        Text("Open Request help")
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 17)
-                            .background(.blue.opacity(0.12), in: Capsule())
-                            .overlay(Capsule().stroke(.blue, lineWidth: 3))
+                    CapsuleButton(ctaText: "Open Request help") {
+                        showingRequestHelp = true
                     }
-                    .buttonStyle(.plain)
                     .padding(.top, 24)
                 }
                 .padding(24)
@@ -100,6 +92,9 @@ struct DemoView: View {
             }
             .refreshable {
                 await viewModel.updateConfig(with: debugOptions)
+            }
+            .navigationDestination(isPresented: $showingRequestHelp) {
+                RequestHelpView(viewModel: RequestHelpViewModel(demoConfig: viewModel.demoConfig))
             }
             .navigationDestination(isPresented: $showingDebugMenu) {
                 DebugMenu(viewModel: $debugOptions)

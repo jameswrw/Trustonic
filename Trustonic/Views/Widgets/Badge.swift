@@ -8,12 +8,24 @@
 import SwiftUI
 
 struct Badge: View {
-    let symbol: Character
+    let content: Text
     let outlineColour: Color
     let backgroundColour: Color
-    
+
+    init(symbol: Character, outlineColour: Color, backgroundColour: Color) {
+        self.content = Text(String(symbol))
+        self.outlineColour = outlineColour
+        self.backgroundColour = backgroundColour
+    }
+
+    init(systemImage: String, outlineColour: Color, backgroundColour: Color) {
+        self.content = Text(Image(systemName: systemImage))
+        self.outlineColour = outlineColour
+        self.backgroundColour = backgroundColour
+    }
+
     var body: some View {
-        Text(String(symbol))
+        content
             .font(.title2.bold())
             .frame(width: 84, height: 84)
             .background(backgroundColour, in: Circle())
