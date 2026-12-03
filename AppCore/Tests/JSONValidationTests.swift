@@ -12,6 +12,35 @@ import Testing
 struct JSONValidationTests {
     
     let testHelpers = TestHelpers()
+
+    @Test @MainActor func refreshRecordsOutcomesWithoutSensitiveValues() async {
+        let session = testHelpers.session()
+        defer { session.invalidateAndCancel() }
+        var storedData: Data?
+        let manager = ConfigManager(
+            loadData: { storedData },
+            saveData: { storedData = $0 },
+            client: APIClient(urlSession: session)
+        )
+        let log = EventLog()
+
+        await manager.refresh(version: 8, log: log)
+        await manager.refresh(version: 6, log: log)
+        await manager.refresh(
+            version: 9,
+            headers: [APIClient.Headers.testFlag.rawValue: TestFlag.invalidJSON.rawValue],
+            log: log
+        )
+        log.record(.tapIgnored)
+
+        #expect(log.events.map(\.outcome) == [
+            .refreshApplied(version: 8),
+            .refreshIgnored(version: 6),
+            .refreshRejected,
+            .tapIgnored
+        ])
+        #expect(manager.appliedVersion() == 8)
+    }
     
     @Test func `validate json config success`() async throws {
         

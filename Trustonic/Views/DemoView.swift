@@ -1,4 +1,5 @@
 import SwiftUI
+import AppCore
 import Playgrounds
 
 struct DemoView: View {
@@ -6,6 +7,19 @@ struct DemoView: View {
     @State private var viewModel = DemoViewModel()
     @State var debugOptions = DebugOptions()
     
+    private func eventDescription(_ outcome: LogEvent.Event) -> String {
+        switch outcome {
+        case .refreshApplied(let version):
+            "v\(version) applied"
+        case .refreshIgnored(let version):
+            "v\(version) ignored, not newer"
+        case .refreshRejected:
+            "Refresh rejected"
+        case .tapIgnored:
+            "Tap ignored, already opening"
+        }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -53,10 +67,16 @@ struct DemoView: View {
                         .padding(.bottom, 8)
                     
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("10:02 v8 applied")
-                        Text("10:03 v6 ignored, older")
-                        Text("10:04 refresh rejected, invalid")
-                        Text("10:05 tap ignored, already opening")
+                        if viewModel.eventLog.events.isEmpty {
+                            Text("No events yet")
+                        } else {
+                            ForEach(viewModel.eventLog.events) { event in
+                                HStack(alignment: .firstTextBaseline) {
+                                    Text(event.date, format: .dateTime.hour().minute().second())
+                                    Text(eventDescription(event.outcome))
+                                }
+                            }
+                        }
                     }
                     .font(.subheadline)
                     .foregroundStyle(.secondary)

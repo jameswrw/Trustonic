@@ -23,10 +23,13 @@ extension ConfigManager {
         store(config: config)
     }
 
-    func updateConfig(toVersion version: Int) async {
-        if let config = await download(config: .partnerApp, version: version) {
-            store(config: config)
-        }
+    @MainActor
+    func updateConfig(toVersion version: Int, log: EventLog) async {
+        await refresh(
+            version: version,
+            headers: [APIClient.Headers.testFlag.rawValue: TestFlag.partnerApp.rawValue],
+            log: log
+        )
     }
 
     func download(config: DemoConfig) async -> Config? {

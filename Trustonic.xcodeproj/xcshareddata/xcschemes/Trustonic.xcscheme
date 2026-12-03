@@ -29,6 +29,14 @@
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "YES"
       shouldAutocreateTestPlan = "YES">
+      <Testables>
+         <TestableReference skipped = "NO">
+            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "1A2E95CA30C03862006F5249" BuildableName = "TrustonicTests.xctest" BlueprintName = "TrustonicTests" ReferencedContainer = "container:Trustonic.xcodeproj"/>
+         </TestableReference>
+         <TestableReference skipped = "NO">
+            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "1AAA710330C1B169006460AA" BuildableName = "AppCoreProjectTests.xctest" BlueprintName = "AppCoreProjectTests" ReferencedContainer = "container:Trustonic.xcodeproj"/>
+         </TestableReference>
+      </Testables>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"

@@ -14,13 +14,14 @@ class DemoViewModel {
     
     var demoConfig: DemoConfig = .partnerApp
     let configManager = ConfigManager()
+    let eventLog = EventLog()
     
     var appliedVersion: Int? {
         configManager.appliedVersion()
     }
     
     func updateConfig(with debugOptions: DebugOptions) async {
-        await configManager.updateConfig(toVersion: debugOptions.configVersion)
+        await configManager.updateConfig(toVersion: debugOptions.configVersion, log: eventLog)
     }
     
     func download(config: DemoConfig) async -> Config? {
