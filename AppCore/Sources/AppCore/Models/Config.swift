@@ -13,7 +13,7 @@ enum Languages: String {
 
 public struct ConfigApp: Codable {
     public let bundleId: String
-    public let appStoreId: String
+    public let appStoreId: String?
     public let urlScheme: String
     public let isHelpApp: Bool
 }
@@ -60,21 +60,27 @@ public struct Config: Codable {
     
     /// Multiple helper apps seems like a misconfiguration, but it's not spelt out in the spec, so allow it.
     /// In the real world this would get flagged up somewhere between design and implementation.
-    /// - Returns: true if there is at least one helper app with a valid app store id
+    /// - Returns: true if there is at least one helper app, and if it has an app store id it must be valid.
     public func validateAppStoreIds() -> Bool {
-        guard let apps, apps.count > 0 else { return false }
-        
-        let validHelperApps = apps
-            .filter { $0.isHelpApp }
-            .map { $0.appStoreId }
-            .filter { appStoreID in
-                var idNumber = Int(appStoreID)
-                if idNumber == nil && appStoreID.prefix(2) == "id" {
-                    idNumber = Int(appStoreID.dropFirst(2))
-                }
-                return idNumber != nil
+        guard let apps else { return false }
+
+        return apps.contains { app in
+            guard app.isHelpApp else { return false }
+            guard let appStoreId = app.appStoreId else { return true }
+
+            let digits: String
+            
+            if appStoreId.prefix(2) == "id" {
+                digits = String(appStoreId.dropFirst(2))
+            } else {
+                digits = appStoreId
             }
-        return validHelperApps.count > 0
+
+            let asciiDigits = CharacterSet(charactersIn: "0123456789")
+            return !digits.isEmpty && digits.unicodeScalars.allSatisfy {
+                asciiDigits.contains($0)
+            }
+        }
     }
     
     func validateDefaultLanguage() -> Bool {

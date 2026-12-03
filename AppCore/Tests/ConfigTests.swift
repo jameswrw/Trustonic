@@ -70,6 +70,28 @@ struct ConfigTests {
         #expect(!config.validate())
     }
     
+    @Test(arguments: [
+        (nil, true), ("12345", true), ("id12345", true),
+        ("123456789012345678901234567890", true),
+        ("", false), ("id", false), ("+123", false), ("-123", false),
+        ("id12a", false), (" 123", false), ("１２３", false)
+    ] as [(String?, Bool)])
+    func appStoreIdValidation(appStoreId: String?, expected: Bool) {
+        let app = ConfigApp(
+            bundleId: "net.weatherley",
+            appStoreId: appStoreId,
+            urlScheme: "foobar://",
+            isHelpApp: true
+        )
+        let config = buildConfig(withApps: [app], strings: strings)
+        #expect(config.validateAppStoreIds() == expected)
+    }
+
+    @Test func helperAppValidationRequiresAtLeastOneValidHelper() {
+        #expect(!buildConfig(withApps: [nonHelperApp], strings: strings).validateAppStoreIds())
+        #expect(buildConfig(withApps: [invalidHelperApp, validHelperApp], strings: strings).validateAppStoreIds())
+    }
+
     func buildConfig(withApps apps: [ConfigApp], strings englishStrings: ConfigStrings?) -> Config {
         Config(
             version: 7,

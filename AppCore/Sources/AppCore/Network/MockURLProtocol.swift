@@ -15,6 +15,7 @@ public enum TestFlag: String {
     case invalidJSON
     case missingTranslation
     case invalidAppStoreId
+    case partnerAppWithoutStoreID
     case returnBadRequest
     case returnServiceUnavailable
 }
@@ -96,6 +97,8 @@ public final class MockURLProtocol: URLProtocol, @unchecked Sendable {
                 return try jsonResponse(url: url, statusCode: 200, body: MockConfig.invalidJSON.rawValue)
             case .invalidAppStoreId:
                 return try jsonResponse(url: url, statusCode: 200, body: MockConfig.invalidAppStoreId.rawValue)
+            case .partnerAppWithoutStoreID:
+                return try jsonResponse(url: url, statusCode: 200, body: MockConfig.partnerAppWithoutStoreID.rawValue)
             case .helpPage:
                 return try jsonResponse(url: url, statusCode: 200, body: MockConfig.noApps.rawValue)
             case .callSupport:

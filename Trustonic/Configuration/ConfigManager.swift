@@ -81,7 +81,7 @@ struct ConfigManager {
         case .partnerApp:
             TestFlag.partnerApp.rawValue
         case .partnerAppWithoutStoreID:
-            TestFlag.invalidAppStoreId.rawValue
+            TestFlag.partnerAppWithoutStoreID.rawValue
         case .helpPage:
             TestFlag.helpPage.rawValue
         case .callSupport:
