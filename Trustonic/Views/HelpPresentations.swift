@@ -31,9 +31,35 @@ struct HelpPageView: UIViewControllerRepresentable {
     }
 }
 
+#Preview("Install sheet, largest size") {
+    let json = """
+    {
+      "defaultLanguage": "en",
+      "strings": {
+        "en": {
+          "installTitle": "Install the partner application to request help",
+          "installMessage": "Install the partner application to get assistance with your device and view your available support options.",
+          "installButton": "Install the partner application"
+        }
+      },
+      "apps": [{ "bundleId": "com.example.partner", "isHelpApp": true }],
+      "features": { "requestHelp": true }
+    }
+    """
+    let config = try? JSONDecoder().decode(Config.self, from: Data(json.utf8))
+    if let config, let app = config.apps.first {
+        InstallHelpView(
+            viewModel: RequestHelpViewModel(demoConfig: .partnerApp, config: config),
+            app: app
+        )
+        .dynamicTypeSize(.accessibility5)
+    }
+}
+
 struct InstallHelpView: View {
     let viewModel: RequestHelpViewModel
     let app: ConfigApp
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         ScrollView {
@@ -45,10 +71,16 @@ struct InstallHelpView: View {
                 )
                 
                 if let title = viewModel.text(.installTitle) {
-                    Text(title).font(.title2.bold())
+                    Text(title)
+                        .font(.title2.bold())
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                 }
                 if let message = viewModel.text(.installMessage) {
-                    Text(message).multilineTextAlignment(.center)
+                    Text(message)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if let ctaText = viewModel.text(.installButton) {
                     CapsuleButton(ctaText: ctaText) {
@@ -59,6 +91,6 @@ struct InstallHelpView: View {
             .frame(maxWidth: .infinity)
             .padding(32)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
     }
 }

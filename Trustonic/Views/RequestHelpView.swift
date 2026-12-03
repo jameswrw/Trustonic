@@ -23,39 +23,66 @@ struct RequestHelpView: View {
     }
 
     private var helpContent: some View {
-        VStack(spacing: 0) {
-            Spacer(minLength: 48)
+        GeometryReader { geometry in
+            ScrollView {
+                VStack(spacing: 0) {
+                    Spacer(minLength: 32)
 
-            if viewModel.isHelpAvailable() {
-                Badge(symbol: "?", outlineColour: .blue, backgroundColour: .blue.opacity(0.12))
-            } else {
-                Badge(symbol: "!", outlineColour: .gray, backgroundColour: .clear)
-            }
-            if let title = viewModel.requestHelpTitle() {
-                Text(title)
-                    .font(.title2.bold())
-                    .padding(.top, 32)
-            }
-            
-            if let message = viewModel.requestHelpMessage() {
-                Text(message)
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 12)
-            }
-            Spacer(minLength: 48)
+                    if viewModel.isHelpAvailable() {
+                        Badge(symbol: "?", outlineColour: .blue, backgroundColour: .blue.opacity(0.12))
+                    } else {
+                        Badge(symbol: "!", outlineColour: .gray, backgroundColour: .clear)
+                    }
+                    if let title = viewModel.requestHelpTitle() {
+                        Text(title)
+                            .font(.title2.bold())
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                            .padding(.top, 32)
+                    }
 
-            if let ctaText = viewModel.ctaText() {
-                CapsuleButton(ctaText: ctaText) {
-                    await viewModel.performAction()
+                    if let message = viewModel.requestHelpMessage() {
+                        Text(message)
+                            .font(.title3)
+                            .foregroundStyle(.primary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 12)
+                    }
+                    Spacer(minLength: 32)
+
+                    if let ctaText = viewModel.ctaText() {
+                        CapsuleButton(ctaText: ctaText) {
+                            await viewModel.performAction()
+                        }
+                    }
                 }
+                .padding(.horizontal)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity, minHeight: geometry.size.height)
             }
         }
-        .padding()
     }
 }
 
-#Preview {
-    RequestHelpView(viewModel: RequestHelpViewModel(demoConfig: .partnerApp))
+#Preview("Long text, largest size") {
+    let json = """
+    {
+      "defaultLanguage": "en",
+      "strings": {
+        "en": {
+          "title": "A long translated title explaining how to request assistance",
+          "message": "Choose the most suitable way to get help with your device. This longer translation checks that the complete message remains available when the preferred text size is very large.",
+          "openPage": "Open the detailed help and support information page"
+        }
+      },
+      "helpUrl": "https://example.com/help",
+      "features": { "requestHelp": true }
+    }
+    """
+    let config = try? JSONDecoder().decode(Config.self, from: Data(json.utf8))
+    RequestHelpView(viewModel: RequestHelpViewModel(demoConfig: .helpPage, config: config))
+        .dynamicTypeSize(.accessibility5)
+        .preferredColorScheme(.dark)
 }
