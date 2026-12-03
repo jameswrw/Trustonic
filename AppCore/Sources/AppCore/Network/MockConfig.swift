@@ -71,13 +71,13 @@ public enum MockConfig: String {
          "bundleId":"com.example.partner",
          "appStoreId":"id1234567890",
          "urlScheme":"examplepartner://",
-         "isHelpApp":true
+         "isHelpApp":false
       },
       {
          "bundleId":"com.example.partner",
          "appStoreId":"1234567890",
          "urlScheme":"examplepartner://",
-         "isHelpApp":true
+         "isHelpApp":false
       },
       {
          "bundleId":"com.example.partner",
@@ -230,6 +230,46 @@ public enum MockConfig: String {
    },
    "features":{
       "requestHelp":false
+   }
+}
+"""
+    
+    case noApps =
+"""
+{
+   "version":7,
+   "defaultLanguage":"en",
+   "helpUrl":"https://example.com/help",
+   "supportPhone":"+1-555-0100",
+   "apps":[
+   ],
+   "strings":{
+      "en":{
+         "title":"Request help",
+         "message":"Choose how to get help with your device.",
+         "openApp":"Open partner app",
+         "openPage":"Open help page",
+         "callSupport":"Call support",
+         "installTitle":"Install partner app",
+         "installMessage":"To get help, install the partner app.",
+         "installButton":"Install app",
+         "unavailableTitle":"Help unavailable",
+         "unavailableMessage":"Request help isn't available right now."
+      },
+      "es":{
+         "title":"Solicitar ayuda",
+         "message":"Elige cómo obtener ayuda con tu dispositivo.",
+         "openApp":"Abrir la app asociada",
+         "openPage":"Abrir la página de ayuda",
+         "callSupport":"Llamar a soporte",
+         "installTitle":"Instala la app asociada",
+         "installMessage":"Para obtener ayuda, instala la app asociada.",
+         "unavailableTitle":"Ayuda no disponible",
+         "unavailableMessage":"Solicitar ayuda no está disponible en este momento."
+      }
+   },
+   "features":{
+      "requestHelp":true
    }
 }
 """

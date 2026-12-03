@@ -97,7 +97,7 @@ public final class MockURLProtocol: URLProtocol, @unchecked Sendable {
             case .invalidAppStoreId:
                 return try jsonResponse(url: url, statusCode: 200, body: MockConfig.invalidAppStoreId.rawValue)
             case .helpPage:
-                return try jsonResponse(url: url, statusCode: 200, body: MockConfig.invalidAppStoreId.rawValue)
+                return try jsonResponse(url: url, statusCode: 200, body: MockConfig.noApps.rawValue)
             case .callSupport:
                 return try jsonResponse(url: url, statusCode: 200, body: MockConfig.onlySupportPhone.rawValue)
             case .noAction:

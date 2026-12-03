@@ -27,6 +27,7 @@ public struct ConfigStrings: Codable {
     public let title: String
     public let message: String
     public let openApp: String
+    public let openPage: String
     public let callSupport: String
     public let installTitle: String
     public let installMessage: String
@@ -42,9 +43,9 @@ public struct ConfigFeatures: Codable {
 public struct Config: Codable {
     public let version: Int
     public let defaultLanguage: String
-    public let helpUrl: URL
-    public let supportPhone: String
-    public let apps: [ConfigApp]
+    public let helpUrl: URL?
+    public let supportPhone: String?
+    public let apps: [ConfigApp]?
     public let strings: ConfigLanguages
     public let features: ConfigFeatures
     
@@ -56,21 +57,24 @@ public struct Config: Codable {
         return valid
     }
     
-    private func validateAppStoreIds() -> Bool {
-        apps
+    
+    /// Multiple helper apps seems like a misconfiguration, but it's not spelt out in the spec, so allow it.
+    /// In the real world this would get flagged up somewhere between design and implementation.
+    /// - Returns: true if there is at least one helper app with a valid app store id
+    public func validateAppStoreIds() -> Bool {
+        guard let apps, apps.count > 0 else { return false }
+        
+        let validHelperApps = apps
+            .filter { $0.isHelpApp }
             .map { $0.appStoreId }
-            .reduce(true) { partialResult, appStoreId in
-                guard partialResult == true else { return false }
-                
-                var id = Int(appStoreId)
-                if id == nil {
-                    let prefix = appStoreId.prefix(2)
-                    if prefix == "id" {
-                        id = Int(appStoreId.dropFirst(2))
-                    }
+            .filter { appStoreID in
+                var idNumber = Int(appStoreID)
+                if idNumber == nil && appStoreID.prefix(2) == "id" {
+                    idNumber = Int(appStoreID.dropFirst(2))
                 }
-                return id != nil
+                return idNumber != nil
             }
+        return validHelperApps.count > 0
     }
     
     func validateDefaultLanguage() -> Bool {
