@@ -89,7 +89,11 @@ struct DemoView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     
+                    if viewModel.isRefreshingSelection {
+                        ProgressView("Updating config…")
+                    }
                     CapsuleButton(ctaText: "Open Request help") {
+                        await viewModel.waitForLatestRefresh()
                         helpSnapshot = viewModel.snapshot()
                         showingRequestHelp = true
                     }
@@ -114,10 +118,11 @@ struct DemoView: View {
             }
         }
         .onChange(of: viewModel.demoConfig) {
-            if let applied = viewModel.appliedVersion,
-               debugOptions.configVersion <= applied, applied < Int.max {
-                debugOptions.configVersion = applied + 1
+            let latest = max(viewModel.appliedVersion ?? 0, viewModel.latestRequestedVersion ?? 0)
+            if debugOptions.configVersion <= latest, latest < Int.max {
+                debugOptions.configVersion = latest + 1
             }
+            viewModel.startRefresh(with: debugOptions)
         }
         .task {
             await viewModel.updateConfig(with: debugOptions)

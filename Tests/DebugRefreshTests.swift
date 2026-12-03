@@ -5,6 +5,40 @@ import AppCore
 
 @MainActor
 struct DebugRefreshTests {
+    @Test func openingWaitsForSelectedRefreshAndUsesSavedConfig() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [MockURLProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        var stored: Data?
+        let manager = ConfigManager(
+            loadData: { stored },
+            saveData: { stored = $0 },
+            client: APIClient(urlSession: session)
+        )
+        let shipped = try JSONDecoder().decode(Config.self, from: Data(MockConfig.validConfig(version: 7).utf8))
+        #expect(manager.store(config: shipped))
+        let model = DemoViewModel(configManager: manager)
+        let options = DebugOptions(networkSpeed: 2_000, configVersion: 8)
+
+        model.demoConfig = .helpPage
+        model.startRefresh(with: options)
+        #expect(model.isRefreshingSelection)
+        await model.waitForLatestRefresh()
+        #expect(!model.isRefreshingSelection)
+        if case .page = model.snapshot()?.helpAction {} else {
+            Issue.record("Expected the selected help page")
+        }
+
+        model.demoConfig = .callSupport
+        options.configVersion = 9
+        model.startRefresh(with: options)
+        await model.waitForLatestRefresh()
+        if case .phone = model.snapshot()?.helpAction {} else {
+            Issue.record("Expected the selected support phone")
+        }
+    }
+
     @Test func speedSliderMapsToInverseLatency() {
         let options = DebugOptions(networkSpeed: 100)
         #expect(options.latencyMilliseconds == 2_000)

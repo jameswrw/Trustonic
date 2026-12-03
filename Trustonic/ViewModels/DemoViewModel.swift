@@ -13,8 +13,17 @@ import AppCore
 class DemoViewModel {
     
     var demoConfig: DemoConfig = .partnerApp
-    let configManager = ConfigManager()
-    let eventLog = EventLog()
+    let configManager: ConfigManager
+    let eventLog: EventLog
+    private var latestRefresh: Task<Void, Never>?
+    private var latestRefreshID: UUID?
+    private(set) var isRefreshingSelection = false
+    private(set) var latestRequestedVersion: Int?
+
+    init(configManager: ConfigManager = ConfigManager(), eventLog: EventLog = EventLog()) {
+        self.configManager = configManager
+        self.eventLog = eventLog
+    }
     
     var appliedVersion: Int? {
         configManager.appliedVersion()
@@ -33,8 +42,22 @@ class DemoViewModel {
         let option = debugOptions.configOption
         let version = debugOptions.configVersion
         let latency = debugOptions.latencyMilliseconds
-        Task {
+        let refreshID = UUID()
+        latestRequestedVersion = max(latestRequestedVersion ?? version, version)
+        latestRefreshID = refreshID
+        isRefreshingSelection = true
+        latestRefresh = Task {
             await configManager.updateConfig(config, option: option, version: version, latencyMilliseconds: latency, log: eventLog)
+            if latestRefreshID == refreshID {
+                isRefreshingSelection = false
+            }
+        }
+    }
+
+    func waitForLatestRefresh() async {
+        while let refreshID = latestRefreshID, let task = latestRefresh {
+            await task.value
+            if latestRefreshID == refreshID { return }
         }
     }
 
