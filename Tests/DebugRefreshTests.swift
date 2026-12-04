@@ -39,6 +39,39 @@ struct DebugRefreshTests {
         }
     }
 
+    @Test func overlappingRefreshesRunInSelectionOrder() async {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [MockURLProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        var stored: Data?
+        let manager = ConfigManager(
+            loadData: { stored },
+            saveData: { stored = $0 },
+            client: APIClient(urlSession: session)
+        )
+        let log = EventLog()
+        let model = DemoViewModel(configManager: manager, eventLog: log)
+        let options = DebugOptions(networkSpeed: 100, configVersion: 8)
+
+        model.demoConfig = .helpPage
+        model.startRefresh(with: options)
+        model.demoConfig = .callSupport
+        options.networkSpeed = 2_000
+        options.configVersion = 9
+        model.startRefresh(with: options)
+
+        await model.waitForLatestRefresh()
+        #expect(!model.isRefreshingSelection)
+        #expect(log.events.map(\.outcome) == [
+            .refreshApplied(version: 8),
+            .refreshApplied(version: 9)
+        ])
+        if case .phone = model.snapshot()?.helpAction {} else {
+            Issue.record("Expected the last selected support phone")
+        }
+    }
+
     @Test func resetRestoresVersionOneAndAllowsNewerRefresh() async throws {
         var stored: Data?
         let manager = ConfigManager(loadData: { stored }, saveData: { stored = $0 })

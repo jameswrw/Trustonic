@@ -81,16 +81,17 @@ public nonisolated struct APIClient: Sendable {
     }
     
     private func buildURL(path: String) throws -> URL {
-        guard let baseURL = baseURL else { throw APIError.invalidURL }
+        guard let baseURL,
+              var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else {
+            throw APIError.invalidURL
+        }
 
-        var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)
-        // Ensure we don’t lose any existing path on baseURL
-        let existingPath = components?.path ?? ""
+        let existingPath = components.path
         let normalizedExisting = existingPath.hasSuffix("/") ? String(existingPath.dropLast()) : existingPath
         let normalizedPath = path.hasPrefix("/") ? String(path.dropFirst()) : path
-        components?.path = normalizedExisting.isEmpty ? "/\(normalizedPath)" : "\(normalizedExisting)/\(normalizedPath)"
+        components.path = "\(normalizedExisting)/\(normalizedPath)"
 
-        guard let url = components?.url else {
+        guard let url = components.url else {
             throw APIError.invalidURL
         }
         return url
