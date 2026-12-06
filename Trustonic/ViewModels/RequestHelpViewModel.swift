@@ -31,13 +31,13 @@ class RequestHelpViewModel {
         demoConfig: DemoConfig,
         config: Config? = nil,
         preferredLanguages: [String] = Locale.preferredLanguages,
-        opener: any HelpOpener = SystemHelpOpener(),
+        opener: (any HelpOpener)? = nil,
         eventLog: EventLog = EventLog()
     ) {
         self.demoConfig = demoConfig
         self.config = config
         self.preferredLanguages = preferredLanguages
-        self.opener = opener
+        self.opener = opener ?? SystemHelpOpener(eventLog: eventLog)
         self.eventLog = eventLog
     }
 
@@ -86,6 +86,7 @@ class RequestHelpViewModel {
                 await allowOpeningTransition()
             }
         case .page(let url):
+            eventLog.record(.openHelpURL)
             isPresenting = true
             presentation = .page(url)
         case .phone(let phone):

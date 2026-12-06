@@ -9,24 +9,6 @@ struct DemoView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel = DemoViewModel()
     @State var debugOptions = DebugOptions()
-    
-    private func eventDescription(_ outcome: LogEvent.Event) -> String {
-        switch outcome {
-        case .refreshApplied(let version):
-            "v\(version) applied"
-        case .refreshIgnored(let version):
-            "v\(version) ignored, not newer"
-        case .refreshRejected(let reason):
-            switch reason {
-            case .invalidJSON: "Refresh rejected: invalid JSON"
-            case .missingDefaultLanguage: "Refresh rejected: default language has no strings"
-            case .invalidConfig: "Refresh rejected: invalid config"
-            case .requestFailed: "Refresh rejected: request failed"
-            }
-        case .tapIgnored:
-            "Tap ignored, already opening"
-        }
-    }
 
     var body: some View {
         NavigationStack {
@@ -86,7 +68,7 @@ struct DemoView: View {
                             ForEach(viewModel.eventLog.events) { event in
                                 HStack(alignment: .firstTextBaseline) {
                                     Text(event.date, format: .dateTime.hour().minute().second())
-                                    Text(eventDescription(event.outcome))
+                                    Text(viewModel.eventLog.eventDescription(event.outcome))
                                 }
                             }
                         }
@@ -111,7 +93,7 @@ struct DemoView: View {
                 RequestHelpView(viewModel: RequestHelpViewModel(
                     demoConfig: viewModel.demoConfig,
                     config: helpSnapshot,
-                    opener: debugOptions.simulateAppInstalled ? SimulatedInstalledAppOpener() : SystemHelpOpener(),
+                    opener: debugOptions.simulateAppInstalled ? SimulatedInstalledAppOpener(eventLog: viewModel.eventLog) : SystemHelpOpener(eventLog: viewModel.eventLog),
                     eventLog: viewModel.eventLog
                 ))
             }

@@ -66,12 +66,12 @@ struct RequestHelpActionTests {
         let model = try model(#"{"features":{"requestHelp":true},"strings":{"en":{}},"helpUrl":"https://example.com"}"#, opener: FakeHelpOpener(), log: log)
         await model.performAction()
         await model.performAction()
-        #expect(log.events.map(\.outcome) == [.tapIgnored])
+        #expect(log.events.map(\.outcome) == [.openHelpURL, .tapIgnored])
         model.presentation = nil
         model.presentationDidDismiss()
         await model.performAction()
         if case .page = model.presentation {} else { Issue.record("Expected page to reopen") }
-        #expect(log.events.count == 1)
+        #expect(log.events.map(\.outcome) == [.openHelpURL, .tapIgnored, .openHelpURL])
     }
 
     @Test func repeatedInstallTapsAreIgnored() async throws {

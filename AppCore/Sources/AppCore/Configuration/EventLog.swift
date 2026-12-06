@@ -14,6 +14,11 @@ public struct LogEvent: Identifiable {
         case refreshIgnored(version: Int)
         case refreshRejected(reason: RejectionReason)
         case tapIgnored
+        case appStoreLink
+        case appStore
+        case phone
+        case openInstalledApp
+        case openHelpURL
     }
 
     public let id: UUID
