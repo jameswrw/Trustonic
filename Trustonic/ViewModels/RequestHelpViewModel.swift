@@ -57,11 +57,15 @@ class RequestHelpViewModel {
 
     func ctaText() -> String? {
         switch action {
-        case .app: text(.openApp)
-        case .page: text(.openPage)
-        case .phone: text(.callSupport)
+        case .app: text(.openApp) ?? "Open partner app"
+        case .page: text(.openPage) ?? "Open help page"
+        case .phone: text(.callSupport) ?? "Call support"
         case nil: nil
         }
+    }
+
+    func installButtonText() -> String {
+        text(.installButton) ?? "Install app"
     }
 
     func performAction() async {

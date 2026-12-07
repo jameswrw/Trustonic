@@ -82,10 +82,8 @@ struct InstallHelpView: View {
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if let ctaText = viewModel.text(.installButton) {
-                    CapsuleButton(ctaText: ctaText) {
-                        await viewModel.install(app)
-                    }
+                CapsuleButton(ctaText: viewModel.installButtonText()) {
+                    await viewModel.install(app)
                 }
             }
             .frame(maxWidth: .infinity)

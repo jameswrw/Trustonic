@@ -162,6 +162,24 @@ struct RequestHelpActionTests {
         #expect(noAction.ctaText() == nil)
     }
 
+    @Test func missingButtonLabelsUseDefaultsForSelectedActions() throws {
+        let opener = FakeHelpOpener()
+        let app = try model(#"{"features":{"requestHelp":true},"strings":{"en":{}},"apps":[{"bundleId":"com.example.app","isHelpApp":true}]}"#, opener: opener)
+        let page = try model(#"{"features":{"requestHelp":true},"strings":{"en":{"openPage":"  "}},"helpUrl":"https://example.com"}"#, opener: opener)
+        let phone = try model(#"{"features":{"requestHelp":true},"strings":{"en":{"callSupport":"null"}},"supportPhone":"123"}"#, opener: opener)
+        #expect(app.ctaText() == "Open partner app")
+        #expect(app.installButtonText() == "Install app")
+        #expect(page.ctaText() == "Open help page")
+        #expect(phone.ctaText() == "Call support")
+
+        let configured = try model(#"{"features":{"requestHelp":true},"strings":{"en":{"openApp":"Contact partner","installButton":"Get partner"}},"apps":[{"bundleId":"com.example.app","isHelpApp":true}]}"#, opener: opener)
+        #expect(configured.ctaText() == "Contact partner")
+        #expect(configured.installButtonText() == "Get partner")
+
+        let noAction = try model(MockConfig.noAction.patchedVersion(7), opener: opener)
+        #expect(noAction.ctaText() == nil)
+    }
+
     @Test func successfulInAppStoreDoesNotOpenExternalStore() async throws {
         let opener = FakeHelpOpener()
         opener.storeProductResult = true
