@@ -14,7 +14,7 @@ class DebugOptions {
     var networkSpeed: Double
 
     var latencyMilliseconds: Int {
-        Int((2_100 - min(max(networkSpeed, 100), 2_000)).rounded())
+        Int((5_100 - min(max(networkSpeed, 100), 5_000)).rounded())
     }
     var configVersion: Int
     

@@ -19,7 +19,7 @@ struct DebugRefreshTests {
         let shipped = try JSONDecoder().decode(Config.self, from: Data(MockConfig.validConfig(version: 7).utf8))
         #expect(manager.store(config: shipped))
         let model = DemoViewModel(configManager: manager)
-        let options = DebugOptions(networkSpeed: 2_000, configVersion: 8)
+        let options = DebugOptions(networkSpeed: 5_000, configVersion: 8)
 
         model.demoConfig = .helpPage
         model.startRefresh(with: options)
@@ -60,7 +60,7 @@ struct DebugRefreshTests {
         model.demoConfig = .helpPage
         model.startRefresh(with: options)
         model.demoConfig = .callSupport
-        options.networkSpeed = 2_000
+        options.networkSpeed = 5_000
         options.configVersion = 9
         model.startRefresh(with: options)
 
@@ -91,11 +91,11 @@ struct DebugRefreshTests {
 
     @Test func speedSliderMapsToInverseLatency() {
         let options = DebugOptions(networkSpeed: 100)
-        #expect(options.latencyMilliseconds == 2_000)
-        options.networkSpeed = 2_000
+        #expect(options.latencyMilliseconds == 5_000)
+        options.networkSpeed = 5_000
         #expect(options.latencyMilliseconds == 100)
-        options.networkSpeed = 1_050
-        #expect(options.latencyMilliseconds == 1_050)
+        options.networkSpeed = 2_550
+        #expect(options.latencyMilliseconds == 2_550)
     }
 
     @Test func debugFailuresOverrideSelectedFixtureAndKeepLastGoodConfig() async throws {

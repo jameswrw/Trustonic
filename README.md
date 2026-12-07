@@ -23,7 +23,7 @@ Long-press **Help Demo** to open the debug settings. There you can:
 - Select a valid response, invalid JSON, or a response missing its default-language strings. After selecting an invalid response, pull to refresh and inspect the rejection in the event log; the last good configuration remains in use. Set the response back to valid to resume applying updates.
 - Change the requested version or reset the applied configuration to version 1. Ordinary refreshes only apply versions newer than the saved version; the reset is a deliberate debug exception.
 - Simulate the partner app being installed. This logs a simulated open instead of launching a real partner app.
-- Change the response speed. The tortoise end corresponds to a 2,000 ms delay and the hare end to a 100 ms delay.
+- Change the response speed. The tortoise end corresponds to a 5,000 ms delay and the hare end to a 100 ms delay.
 
 The debug response choice overrides the selected scenario until it is set back to valid. To try Spanish, make Spanish a preferred device language in the simulator's **Settings > General > Language & Region**. The missing-translation scenario omits the Spanish install-button text, so that text falls back to English. A preferred language absent from the configuration falls back to the configured default language; changing the region alone does not necessarily change the preferred language.
 

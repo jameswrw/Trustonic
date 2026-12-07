@@ -41,7 +41,7 @@ struct DebugMenu: View {
                 .font(.subheadline)
             HStack {
                 Label("", systemImage: "tortoise.fill")
-                Slider(value: $viewModel.networkSpeed, in: 100...2000)
+                Slider(value: $viewModel.networkSpeed, in: 100...5000)
                 Label("", systemImage: "hare.fill")
             }
             Spacer()

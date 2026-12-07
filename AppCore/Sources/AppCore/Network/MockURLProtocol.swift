@@ -54,7 +54,7 @@ public final class MockURLProtocol: URLProtocol, @unchecked Sendable {
             let client = self.client
             let milliseconds = request.value(forHTTPHeaderField: APIClient.Headers.latency.rawValue)
                 .flatMap(Int.init) ?? 500
-            let delay = min(max(milliseconds, 0), 2_000)
+            let delay = min(max(milliseconds, 0), 5000)
             try? await Task.sleep(for: .milliseconds(delay))
             
             let method = request.httpMethod ?? "GET"
