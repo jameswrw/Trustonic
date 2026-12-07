@@ -14,6 +14,10 @@ The AppCore package can also be opened and tested on its own using its `Package.
 
 Select a scenario on the demo screen. Selecting it requests a new configuration; wait for **Updating Config** to disappear, then open **Request help**. Pull down on the demo screen to request another refresh. The event log shows whether a refresh was applied, ignored, or rejected, and records ignored repeated taps. It does not include URLs, phone numbers, or bundle IDs.
 
+Note that pull to refresh and selecting a new test config from the Help Demo screen radiobuttons will show an updated config being applied (assuming it is not corrupt, and is a newer version). My reading of "*A new config takes effect the next time the screen opens, never while it's showing.*" from the spec is that the subsequent Request Help screen will never show a confg change whilst it is showing, and it won't because it caches and uses the config that existed when the Request Help screen was opened.
+
+The config updates on radiobutton selection to follow the rule "*Picking a config delivers it through the mock service, so it goes through the same refresh rules as a real update*". The only special casing is that the version of the config requested from the mock service will be sufficient to allow an update to be accepted.
+
 Long-press **Help Demo** to open the debug settings. There you can:
 
 - Select a valid response, invalid JSON, or a response missing its default-language strings. After selecting an invalid response, pull to refresh and inspect the rejection in the event log; the last good configuration remains in use. Set the response back to valid to resume applying updates.
