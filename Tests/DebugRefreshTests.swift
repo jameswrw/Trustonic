@@ -5,7 +5,7 @@ import AppCore
 
 @MainActor
 struct DebugRefreshTests {
-    @Test func openingWaitsForSelectedRefreshAndUsesSavedConfig() async throws {
+    @Test func openingUsesCurrentSnapshotWhileRefreshIsPending() async throws {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [MockURLProtocol.self]
         let session = URLSession(configuration: configuration)
@@ -24,7 +24,10 @@ struct DebugRefreshTests {
         model.demoConfig = .helpPage
         model.startRefresh(with: options)
         #expect(model.isRefreshingSelection)
+        let openScreenSnapshot = model.snapshot()
+        #expect(openScreenSnapshot?.version == 7)
         await model.waitForLatestRefresh()
+        #expect(openScreenSnapshot?.version == 7)
         #expect(!model.isRefreshingSelection)
         if case .page = model.snapshot()?.helpAction {} else {
             Issue.record("Expected the selected help page")
@@ -39,7 +42,7 @@ struct DebugRefreshTests {
         }
     }
 
-    @Test func overlappingRefreshesRunInSelectionOrder() async {
+    @Test func overlappingRefreshesIgnoreOlderResponseThatFinishesLast() async {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [MockURLProtocol.self]
         let session = URLSession(configuration: configuration)
@@ -64,8 +67,8 @@ struct DebugRefreshTests {
         await model.waitForLatestRefresh()
         #expect(!model.isRefreshingSelection)
         #expect(log.events.map(\.outcome) == [
-            .refreshApplied(version: 8),
-            .refreshApplied(version: 9)
+            .refreshApplied(version: 9),
+            .refreshIgnored(version: 8)
         ])
         if case .phone = model.snapshot()?.helpAction {} else {
             Issue.record("Expected the last selected support phone")

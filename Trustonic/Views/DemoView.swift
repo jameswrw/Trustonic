@@ -77,7 +77,6 @@ struct DemoView: View {
                     .foregroundStyle(.secondary)
                     
                     CapsuleButton(ctaText: "Open Request help") {
-                        await viewModel.waitForLatestRefresh()
                         helpSnapshot = viewModel.snapshot()
                         showingRequestHelp = true
                     }

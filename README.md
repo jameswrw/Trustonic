@@ -33,7 +33,7 @@ The debug response choice overrides the selected scenario until it is set back t
 
 Opening is abstracted by `HelpOpener`. The system implementation opens partner-app and phone URLs using the platform, and the help page appears inside the app. On the simulator, App Store opening is faked, but an event is logged. The in-app App Store product-page attempt is currently simulated as a failure on all targets, so the fallback opens the product URL or App Store home on a device. The installed-app debug switch simulates a successful partner-app open.
 
-The configuration manager accepts overlapping refreshes and checks their versions when each completes. The demo's pull-to-refresh requests are currently queued, so two quick pulls do not reproduce out-of-order completion in the UI; refresh ordering is exercised by the tests instead.
+Refresh requests can overlap, and the configuration manager checks their versions when each completes. To demonstrate an older response finishing last, reset the applied config to version 1, set a slow response and version 6 in the debug menu, then pull to refresh. While it is pending, set a fast response and version 8 and pull again. Version 8 is applied and version 6 is logged as ignored. Request Help opens immediately using the current saved config, even while a refresh is pending.
 
 ## AI tools
 

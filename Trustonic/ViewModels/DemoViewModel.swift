@@ -15,8 +15,7 @@ class DemoViewModel {
     var demoConfig: DemoConfig = .partnerApp
     let configManager: ConfigManager
     let eventLog: EventLog
-    private var latestRefresh: Task<Void, Never>?
-    private var pendingRefreshes = 0
+    private var refreshTasks: [UUID: Task<Void, Never>] = [:]
     private(set) var isRefreshingSelection = false
     private(set) var latestRequestedVersion: Int?
     private var configRevision = 0
@@ -44,23 +43,18 @@ class DemoViewModel {
         let option = debugOptions.configOption
         let version = debugOptions.configVersion
         let latency = debugOptions.latencyMilliseconds
-        let previousRefresh = latestRefresh
+        let id = UUID()
         latestRequestedVersion = max(latestRequestedVersion ?? version, version)
-        pendingRefreshes += 1
         isRefreshingSelection = true
-        latestRefresh = Task {
-            await previousRefresh?.value
+        refreshTasks[id] = Task {
             await configManager.updateConfig(config, option: option, version: version, latencyMilliseconds: latency, log: eventLog)
-            pendingRefreshes -= 1
-            if pendingRefreshes == 0 {
-                isRefreshingSelection = false
-                latestRefresh = nil
-            }
+            refreshTasks[id] = nil
+            isRefreshingSelection = !refreshTasks.isEmpty
         }
     }
 
     func waitForLatestRefresh() async {
-        while let task = latestRefresh {
+        while let task = refreshTasks.values.first {
             await task.value
         }
     }
